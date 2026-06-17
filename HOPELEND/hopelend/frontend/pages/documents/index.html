@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+
+        .content-area {
+            padding: var(--space-8);
+        }
+
+        .upload-zone {
+            background: white;
+            border: 3px dashed var(--gray-300);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-12);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            margin-bottom: var(--space-6);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary-500);
+            background: var(--primary-50);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary-500);
+            background: var(--primary-100);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.5;
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .document-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .document-card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-4px);
+        }
+
+        .document-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-3xl);
+            margin-bottom: var(--space-4);
+        }
+
+        .document-icon.pdf {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .document-icon.image {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .document-icon.word {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+
+        .document-name {
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .document-meta {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-4);
+        }
+
+        .document-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: var(--space-2);
+            margin-bottom: var(--space-6);
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: var(--space-3) var(--space-6);
+            border-radius: var(--radius-full);
+            background: white;
+            border: 2px solid var(--gray-200);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            font-weight: 600;
+        }
+
+        .category-tab:hover {
+            border-color: var(--primary-400);
+            background: var(--primary-50);
+        }
+
+        .category-tab.active {
+            background: var(--primary-500);
+            border-color: var(--primary-500);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-16) var(--space-8);
+            background: white;
+            border-radius: var(--radius-xl);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .documents-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="../dashboard/customer.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/apply.html" class="sidebar-link">
+                        <span>📝</span>
+                        <span>Apply for Loan</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/list.html" class="sidebar-link">
+                        <span>📋</span>
+                        <span>My Loans</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../payments/index.html" class="sidebar-link">
+                        <span>💳</span>
+                        <span>Payments</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="index.html" class="sidebar-link active">
+                        <span>📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../profile/index.html" class="sidebar-link">
+                        <span>👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display: none;" id="menuToggle">
+                        ☰
+                    </button>
+                    <h2 style="margin: 0; font-size: var(--text-xl);">Documents</h2>
+                </div>
+
+                <div class="user-menu">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Loading...</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);">Customer</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">JC</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Page Header -->
+                <div style="margin-bottom: var(--space-8);">
+                    <h1 style="font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-2);">
+                        My Documents
+                    </h1>
+                    <p style="color: var(--text-secondary);">
+                        Upload and manage your loan-related documents
+                    </p>
+                </div>
+
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📤</div>
+                    <h3 style="font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-2);">
+                        Upload Documents
+                    </h3>
+                    
+                    <!-- Category Selection -->
+                    <div style="margin-bottom: var(--space-4);">
+                      <label
+                        for="documentCategory"
+                        style="display: block; font-weight: 600; margin-bottom: var(--space-2); color: var(--text-primary);"
+                      >
+                        Document Category
+                      </label>
+                      <select
+                        id="documentCategory"
+                        class="form-select"
+                        style="max-width: 300px; margin: 0 auto; padding: var(--space-3); border: 2px solid var(--gray-300); border-radius: var(--radius-lg); font-size: var(--text-base); background: white;"
+                      >
+                        <option value="identity">Identity Proof</option>
+                        <option value="income">Income Proof</option>
+                        <option value="address">Address Proof</option>
+                        <option value="other" selected>Other</option>
+                      </select>
+                    </div>
+
+                    <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">
+                        Drag and drop files here or click to browse
+                    </p>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="display: none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        Choose Files
+                    </button>
+                    <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-4);">
+                        Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 10MB)
+                    </p>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="category-tabs">
+                    <div class="category-tab active" data-category="all">All Documents</div>
+                    <div class="category-tab" data-category="identity">Identity Proof</div>
+                    <div class="category-tab" data-category="income">Income Proof</div>
+                    <div class="category-tab" data-category="address">Address Proof</div>
+                    <div class="category-tab" data-category="other">Other</div>
+                </div>
+
+                <!-- Documents Grid -->
+                <div class="documents-grid" id="documentsContainer">
+                    <!-- Sample Documents -->
+                    <div class="document-card" data-category="identity">
+                        <div class="document-icon pdf">📄</div>
+                        <div class="document-name">Passport.pdf</div>
+                        <div class="document-meta">
+                            Identity Proof • 2.4 MB<br>
+                            Uploaded on Jan 15, 2026
+                        </div>
+                        <div class="document-actions">
+                            <button class="btn btn-outline btn-sm" onclick="viewDocument('passport.pdf')">
+                                👁️ View
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="downloadDocument('passport.pdf')">
+                                ⬇️ Download
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="deleteDocument('passport.pdf')">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="document-card" data-category="income">
+                        <div class="document-icon pdf">📄</div>
+                        <div class="document-name">Salary_Slip_Jan2026.pdf</div>
+                        <div class="document-meta">
+                            Income Proof • 1.8 MB<br>
+                            Uploaded on Jan 20, 2026
+                        </div>
+                        <div class="document-actions">
+                            <button class="btn btn-outline btn-sm" onclick="viewDocument('salary.pdf')">
+                                👁️ View
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="downloadDocument('salary.pdf')">
+                                ⬇️ Download
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="deleteDocument('salary.pdf')">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="document-card" data-category="address">
+                        <div class="document-icon image">🖼️</div>
+                        <div class="document-name">Utility_Bill.jpg</div>
+                        <div class="document-meta">
+                            Address Proof • 3.2 MB<br>
+                            Uploaded on Jan 18, 2026
+                        </div>
+                        <div class="document-actions">
+                            <button class="btn btn-outline btn-sm" onclick="viewDocument('utility.jpg')">
+                                👁️ View
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="downloadDocument('utility.jpg')">
+                                ⬇️ Download
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="deleteDocument('utility.jpg')">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="document-card" data-category="income">
+                        <div class="document-icon word">📝</div>
+                        <div class="document-name">Employment_Letter.docx</div>
+                        <div class="document-meta">
+                            Income Proof • 0.5 MB<br>
+                            Uploaded on Jan 22, 2026
+                        </div>
+                        <div class="document-actions">
+                            <button class="btn btn-outline btn-sm" onclick="viewDocument('employment.docx')">
+                                👁️ View
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="downloadDocument('employment.docx')">
+                                ⬇️ Download
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="deleteDocument('employment.docx')">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/document-viewer.js"></script>
+    <script>
+        // Protect route - only customers can access
+        auth.protectRouteByRole(['customer']);
+
+        // Get current user
+        const user = auth.getCurrentUser();
+        
+        // Update user info in UI
+        document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('userAvatar').textContent = user.firstName[0] + user.lastName[0];
+
+        // Upload zone drag and drop
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => {
+            if (event.target.tagName !== 'BUTTON') {
+                fileInput.click();
+            }
+        });
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        // Handle file upload
+        function handleFiles(files) {
+            if (files.length === 0) return;
+
+            // Validate files
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            const allowedTypes = ['application/pdf', 'application/msword', 
+                                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                 'image/jpeg', 'image/png'];
+
+            for (let file of files) {
+                if (file.size > maxSize) {
+                    showToast(`File ${file.name} is too large. Max size is 10MB`, 'error');
+                    continue;
+                }
+
+                if (!allowedTypes.includes(file.type)) {
+                    showToast(`File ${file.name} has unsupported format`, 'error');
+                    continue;
+                }
+
+                // Simulate upload
+                uploadFile(file);
+            }
+        }
+
+        // Upload file
+        async function uploadFile(file) {
+            showToast(`Uploading ${file.name}...`, 'info');
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('userId', user.id);
+            const category = document.getElementById('documentCategory')?.value || 'other';
+            formData.append('category', category);
+
+            try {
+                const response = await fetch('http://localhost:5000/api/documents', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`${file.name} uploaded successfully!`, 'success');
+                    // Reload documents
+                    loadDocuments();
+                } else {
+                    showToast(`Upload failed: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showToast('Upload failed. Please try again.', 'error');
+            }
+        }
+
+        // Load documents from API
+        async function loadDocuments() {
+            try {
+                const response = await fetch(`http://localhost:5000/api/documents?userId=${user.id}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    renderDocuments(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading documents:', error);
+            }
+        }
+
+        // Render documents
+        function renderDocuments(documents) {
+            const container = document.getElementById('documentsContainer');
+            container.innerHTML = '';
+
+            if (documents.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <h3>No documents yet</h3>
+                        <p>Upload your first document to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            documents.forEach(doc => {
+                const fileType = doc.fileType === 'pdf' ? 'pdf' : 
+                               ['jpg', 'jpeg', 'png'].includes(doc.fileType) ? 'image' : 'word';
+                
+                const icon = fileType === 'pdf' ? '📄' : 
+                            fileType === 'image' ? '🖼️' : '📝';
+
+                const size = (doc.fileSize / (1024 * 1024)).toFixed(2);
+                const date = new Date(doc.uploadDate).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+
+                const categoryLabel = doc.category.charAt(0).toUpperCase() + doc.category.slice(1);
+
+                const documentHTML = `
+                    <div class="document-card" data-category="${doc.category}">
+                        <div class="document-icon ${fileType}">${icon}</div>
+                        <div class="document-name">${doc.filename}</div>
+                        <div class="document-meta">
+                            ${categoryLabel} • ${size} MB<br>
+                            Uploaded on ${date}
+                        </div>
+                        <div class="document-actions">
+                            <button class="btn btn-outline btn-sm" onclick="viewDocument(${doc.id})">
+                                👁️ View
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="downloadDocument(${doc.id})">
+                                ⬇️ Download
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="deleteDocument(${doc.id})">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.insertAdjacentHTML('beforeend', documentHTML);
+            });
+        }
+
+        // Category filtering
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const category = this.dataset.category;
+                const documents = document.querySelectorAll('.document-card');
+
+                documents.forEach(doc => {
+                    if (category === 'all' || doc.dataset.category === category) {
+                        doc.style.display = 'block';
+                    } else {
+                        doc.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Document actions
+        async function downloadDocument(documentId) {
+            try {
+                window.open(`http://localhost:5000/api/documents/${documentId}/download`, '_blank');
+                showToast('Download started', 'success');
+            } catch (error) {
+                console.error('Download error:', error);
+                showToast('Download failed', 'error');
+            }
+        }
+
+        async function deleteDocument(documentId) {
+            if (!confirm('Are you sure you want to delete this document?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/documents/${documentId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast('Document deleted successfully', 'success');
+                    loadDocuments();
+                } else {
+                    showToast(`Delete failed: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showToast('Delete failed. Please try again.', 'error');
+            }
+        }
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show mobile menu button on small screens
+        window.addEventListener('resize', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'block';
+            } else {
+                menuToggle.style.display = 'none';
+            }
+        });
+
+        // Initial check
+        if (window.innerWidth <= 768) {
+            document.getElementById('menuToggle').style.display = 'block';
+        }
+
+        // Load documents on page load
+        loadDocuments();
+    </script>
+</body>
+</html>

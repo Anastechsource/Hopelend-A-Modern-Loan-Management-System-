@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+        }
+
+        .application-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--space-8) var(--space-6);
+        }
+
+        .application-header {
+            text-align: center;
+            margin-bottom: var(--space-12);
+            color: white;
+        }
+
+        .application-header h1 {
+            color: white;
+            font-size: var(--text-4xl);
+            margin-bottom: var(--space-4);
+        }
+
+        .application-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: var(--text-lg);
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            height: 8px;
+            margin-bottom: var(--space-8);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), var(--primary-400));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-slow);
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.5);
+        }
+
+        .step-indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-8);
+            position: relative;
+        }
+
+        .step-indicator {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-2);
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all var(--transition-base);
+        }
+
+        .step-indicator.active .step-number {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            border-color: var(--primary-400);
+            color: white;
+            box-shadow: 0 0 20px rgba(20, 184, 166, 0.6);
+            transform: scale(1.1);
+        }
+
+        .step-indicator.completed .step-number {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: var(--text-sm);
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 500;
+        }
+
+        .step-indicator.active .step-label {
+            color: white;
+            font-weight: 600;
+        }
+
+        .application-card {
+            background: white;
+            border-radius: var(--radius-2xl);
+            padding: var(--space-8);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin-bottom: var(--space-6);
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            font-size: var(--text-2xl);
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+            color: var(--text-primary);
+        }
+
+        .step-description {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--space-4);
+            justify-content: space-between;
+            margin-top: var(--space-8);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .loan-preview {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1), rgba(45, 212, 191, 0.05));
+            border: 2px solid var(--primary-200);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            margin-top: var(--space-6);
+        }
+
+        .loan-preview-title {
+            font-size: var(--text-lg);
+            font-weight: 700;
+            margin-bottom: var(--space-4);
+            color: var(--primary-700);
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-4);
+        }
+
+        .preview-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-label {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-1);
+        }
+
+        .preview-value {
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .success-animation {
+            text-align: center;
+            padding: var(--space-12) var(--space-6);
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success), #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-6);
+            font-size: 3rem;
+            animation: scaleIn 0.5s ease-out;
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .application-header h1 {
+                font-size: var(--text-3xl);
+            }
+
+            .step-indicators {
+                display: none;
+            }
+
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="application-container">
+        <!-- Header -->
+        <div class="application-header">
+            <a href="../dashboard/customer.html" style="color: white; display: inline-block; margin-bottom: var(--space-4);">
+                ← Back to Dashboard
+            </a>
+            <h1>Apply for a Loan</h1>
+            <p>Complete the application in 4 simple steps</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar" style="width: 25%;"></div>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="step-indicators">
+            <div class="step-indicator active" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-label">Loan Details</div>
+            </div>
+            <div class="step-indicator" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-label">Personal Info</div>
+            </div>
+            <div class="step-indicator" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-label">Employment</div>
+            </div>
+            <div class="step-indicator" data-step="4">
+                <div class="step-number">4</div>
+                <div class="step-label">Documents</div>
+            </div>
+            <div class="step-indicator" data-step="5">
+                <div class="step-number">5</div>
+                <div class="step-label">Review</div>
+            </div>
+        </div>
+
+        <!-- Application Form -->
+        <div class="application-card">
+            <form id="loanApplicationForm">
+                <!-- Step 1: Loan Details -->
+                <div class="form-step active" data-step="1">
+                    <h2 class="step-title">Loan Details</h2>
+                    <p class="step-description">Tell us about the loan you're looking for</p>
+
+                    <div class="form-group">
+                        <label for="loanType">Loan Type</label>
+                        <select id="loanType" name="loanType" class="form-control" required>
+                            <option value="">Select loan type</option>
+                            <option value="Personal Loan">Personal Loan</option>
+                            <option value="Home Loan">Home Loan</option>
+                            <option value="Auto Loan">Auto Loan</option>
+                            <option value="Business Loan">Business Loan</option>
+                            <option value="Education Loan">Education Loan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="loanAmount">Loan Amount (₹)</label>
+                            <input type="number" id="loanAmount" name="loanAmount" class="form-control" 
+                                   placeholder="50000" min="1000" max="10000000" step="1000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="termMonths">Loan Term (months)</label>
+                            <select id="termMonths" name="termMonths" class="form-control" required>
+                                <option value="">Select term</option>
+                                <option value="12">12 months (1 year)</option>
+                                <option value="24">24 months (2 years)</option>
+                                <option value="36">36 months (3 years)</option>
+                                <option value="48">48 months (4 years)</option>
+                                <option value="60">60 months (5 years)</option>
+                                <option value="120">120 months (10 years)</option>
+                                <option value="180">180 months (15 years)</option>
+                                <option value="240">240 months (20 years)</option>
+                                <option value="360">360 months (30 years)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="purpose">Loan Purpose</label>
+                        <textarea id="purpose" name="purpose" class="form-control" rows="3" 
+                                  placeholder="Describe how you plan to use this loan..." required></textarea>
+                    </div>
+
+                    <!-- Loan Preview -->
+                    <div class="loan-preview" id="loanPreview" style="display: none;">
+                        <div class="loan-preview-title">📊 Estimated Loan Details</div>
+                        <div class="preview-grid">
+                            <div class="preview-item">
+                                <div class="preview-label">Monthly Payment</div>
+                                <div class="preview-value" id="previewMonthly">-</div>
+                            </div>
+                            <div class="preview-item">
+                                <div class="preview-label">Interest Rate</div>
+                                <div class="preview-value" id="previewRate">-</div>
+                            </div>
+                            <div class="preview-item">
+                                <div class="preview-label">Total Interest</div>
+                                <div class="preview-value" id="previewInterest">-</div>
+                            </div>
+                            <div class="preview-item">
+                                <div class="preview-label">Total Repayment</div>
+                                <div class="preview-value" id="previewTotal">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Personal Information -->
+                <div class="form-step" data-step="2">
+                    <h2 class="step-title">Personal Information</h2>
+                    <p class="step-description">Help us verify your identity</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" name="firstName" class="form-control" 
+                                   placeholder="John" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" name="lastName" class="form-control" 
+                                   placeholder="Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" class="form-control" 
+                                   placeholder="john.doe@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" 
+                                   placeholder="(555) 123-4567" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ssn">Social Security Number</label>
+                        <input type="text" id="ssn" name="ssn" class="form-control" 
+                               placeholder="XXX-XX-XXXX" maxlength="11" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Street Address</label>
+                        <input type="text" id="address" name="address" class="form-control" 
+                               placeholder="123 Main Street" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" class="form-control" 
+                                   placeholder="New York" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="state">State</label>
+                            <input type="text" id="state" name="state" class="form-control" 
+                                   placeholder="NY" maxlength="2" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="zipCode">ZIP Code</label>
+                            <input type="text" id="zipCode" name="zipCode" class="form-control" 
+                                   placeholder="10001" maxlength="5" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Employment Information -->
+                <div class="form-step" data-step="3">
+                    <h2 class="step-title">Employment Information</h2>
+                    <p class="step-description">Tell us about your income and employment</p>
+
+                    <div class="form-group">
+                        <label for="employmentStatus">Employment Status</label>
+                        <select id="employmentStatus" name="employmentStatus" class="form-control" required>
+                            <option value="">Select status</option>
+                            <option value="employed">Employed Full-time</option>
+                            <option value="part-time">Employed Part-time</option>
+                            <option value="self-employed">Self-employed</option>
+                            <option value="retired">Retired</option>
+                            <option value="unemployed">Unemployed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employer">Employer Name</label>
+                        <input type="text" id="employer" name="employer" class="form-control" 
+                               placeholder="Company Name" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="occupation">Occupation/Job Title</label>
+                            <input type="text" id="occupation" name="occupation" class="form-control" 
+                                   placeholder="Software Engineer" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="yearsEmployed">Years at Current Job</label>
+                            <input type="number" id="yearsEmployed" name="yearsEmployed" class="form-control" 
+                                   placeholder="3" min="0" max="50" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="annualIncome">Annual Income (₹)</label>
+                            <input type="number" id="annualIncome" name="annualIncome" class="form-control" 
+                                   placeholder="750000" min="0" step="5000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="monthlyExpenses">Monthly Expenses (₹)</label>
+                            <input type="number" id="monthlyExpenses" name="monthlyExpenses" class="form-control" 
+                                   placeholder="25000" min="0" step="500" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="creditScore">Credit Score (if known)</label>
+                        <select id="creditScore" name="creditScore" class="form-control">
+                            <option value="">Select range</option>
+                            <option value="excellent">Excellent (750+)</option>
+                            <option value="good">Good (700-749)</option>
+                            <option value="fair">Fair (650-699)</option>
+                            <option value="poor">Poor (below 650)</option>
+                            <option value="unknown">Don't know</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 4: Upload Documents -->
+                <div class="form-step" data-step="4">
+                    <h2 class="step-title">Upload Documents</h2>
+                    <h2 class="step-title">Upload Documents</h2>
+                    <p class="step-description">Upload required documents to support your application (Mandatory)</p>
+                
+                    <div style="background: var(--gray-50); border-radius: var(--radius-xl); padding: var(--space-6); margin-bottom: var(--space-6);">
+                        <h4 style="font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-4);">Required Documents:</h4>
+                        <ul style="color: var(--text-secondary); margin-left: var(--space-6);">
+                            <li>Identity Proof (Passport, Driver's License, etc.)</li>
+                            <li>Income Proof (Pay stubs, Tax returns, etc.)</li>
+                            <li>Address Proof (Utility bill, Bank statement, etc.)</li>
+                        </ul>
+                    </div>
+                
+                    <div style="margin-bottom: var(--space-6);">
+                        <label for="docCategory" style="display: block; font-weight: 600; margin-bottom: var(--space-2);">
+                            Document Category
+                        </label>
+                        <select id="docCategory" class="form-control">
+                            <option value="identity">Identity Proof</option>
+                            <option value="income">Income Proof</option>
+                            <option value="address">Address Proof</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                
+                    <div style="border: 2px dashed var(--gray-300); border-radius: var(--radius-xl); padding: var(--space-8); text-align: center; margin-bottom: var(--space-6); cursor: pointer;" onclick="document.getElementById('loanDocInput').click()">
+                        <div style="font-size: 3rem; margin-bottom: var(--space-2);">📤</div>
+                        <p style="font-weight: 600; margin-bottom: var(--space-2);">Click to upload documents</p>
+                        <p style="font-size: var(--text-sm); color: var(--text-secondary);">PDF, DOC, DOCX, JPG, PNG (Max 10MB each)</p>
+                        <input type="file" id="loanDocInput" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="display: none;">
+                    </div>
+                
+                    <div id="uploadedDocsList"></div>
+                </div>
+
+                <!-- Step 5: Review & Submit -->
+                <div class="form-step" data-step="5">
+                    <h2 class="step-title">Review Your Application</h2>
+                    <p class="step-description">Please review all information before submitting</p>
+
+                    <div id="reviewContent">
+                        <!-- Review content will be populated by JavaScript -->
+                    </div>
+
+                    <div class="form-group" style="margin-top: var(--space-6);">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="termsAccepted" required>
+                            <span>I agree to the <a href="#" style="color: var(--primary-600);">Terms and Conditions</a> and authorize HopeLend to verify my information</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="prevBtn" style="display: none;">
+                        ← Previous
+                    </button>
+                    <div style="flex: 1;"></div>
+                    <button type="button" class="btn btn-primary" id="nextBtn">
+                        Next →
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" style="display: none;">
+                        Submit Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/validation.js"></script>
+    <script src="../../js/amortization.js"></script>
+    <script src="../../js/loan-application-documents.js"></script>
+    <script>
+        // Protect route - only customers can access
+        auth.protectRouteByRole(['customer']);
+
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        // Get form elements
+        const form = document.getElementById('loanApplicationForm');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const progressBar = document.getElementById('progressBar');
+
+        // Pre-fill user data
+        const user = auth.getCurrentUser();
+        if (user) {
+            document.getElementById('firstName').value = user.firstName || '';
+            document.getElementById('lastName').value = user.lastName || '';
+            document.getElementById('email').value = user.email || '';
+            
+            // Setup document upload
+            setupLoanDocumentUpload(user.id);
+        }
+
+        // Update loan preview
+        function updateLoanPreview() {
+            const amount = parseFloat(document.getElementById('loanAmount').value);
+            const term = parseInt(document.getElementById('termMonths').value);
+
+            if (amount && term) {
+                // Estimate interest rate based on loan type and amount
+                let rate = 7.5; // Default rate
+                const loanType = document.getElementById('loanType').value;
+                
+                if (loanType === 'Home Loan') rate = 4.5;
+                else if (loanType === 'Auto Loan') rate = 5.5;
+                else if (loanType === 'Personal Loan') rate = 9.5;
+                else if (loanType === 'Business Loan') rate = 8.0;
+                else if (loanType === 'Education Loan') rate = 6.0;
+
+                const monthlyPayment = calculateMonthlyPayment(amount, rate, term);
+                const totalPayment = monthlyPayment * term;
+                const totalInterest = totalPayment - amount;
+
+                document.getElementById('previewMonthly').textContent = formatCurrency(monthlyPayment);
+                document.getElementById('previewRate').textContent = rate.toFixed(2) + '%';
+                document.getElementById('previewInterest').textContent = formatCurrency(totalInterest);
+                document.getElementById('previewTotal').textContent = formatCurrency(totalPayment);
+                document.getElementById('loanPreview').style.display = 'block';
+            }
+        }
+
+        // Add event listeners for loan preview
+        ['loanAmount', 'termMonths', 'loanType'].forEach(id => {
+            document.getElementById(id).addEventListener('change', updateLoanPreview);
+            document.getElementById(id).addEventListener('input', updateLoanPreview);
+        });
+
+        // Show step
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+            
+            // Show current step
+            document.querySelector(`.form-step[data-step="${step}"]`).classList.add('active');
+
+            // Update step indicators
+            document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                indicator.classList.remove('active', 'completed');
+                if (index + 1 < step) {
+                    indicator.classList.add('completed');
+                } else if (index + 1 === step) {
+                    indicator.classList.add('active');
+                }
+            });
+
+            // Update progress bar
+            const progress = (step / totalSteps) * 100;
+            progressBar.style.width = progress + '%';
+
+            // Update buttons
+            prevBtn.style.display = step === 1 ? 'none' : 'block';
+            nextBtn.style.display = step === totalSteps ? 'none' : 'block';
+            submitBtn.style.display = step === totalSteps ? 'block' : 'none';
+
+            // If on review step, populate review content
+            if (step === 5) {
+                populateReview();
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Validate current step
+        function validateStep(step) {
+            console.log("Validating step:", step);
+            const currentStepElement = document.querySelector(`.form-step[data-step="${step}"]`);
+            if (!currentStepElement) {
+                console.error("Step element not found for step:", step);
+                return false;
+            }
+
+            const inputs = currentStepElement.querySelectorAll('input[required], select[required], textarea[required]');
+            
+            let isValid = true;
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('error');
+                    console.warn("Validation failed for:", input.id || input.name);
+                } else {
+                    input.classList.remove('error');
+                }
+            });
+
+            if (step === 4) {
+                 // Check if any documents are uploaded
+                 console.log("Checking for uploaded documents...");
+                 
+                 // Check DOM first as it reflects the UI state
+                 const uploadedList = document.getElementById('uploadedDocsList');
+                 const domHasDocs = uploadedList && uploadedList.children.length > 0 && !uploadedList.innerText.includes("No documents");
+                 
+                 // Check global array
+                 const arrayHasDocs = typeof uploadedDocuments !== 'undefined' && Array.isArray(uploadedDocuments) && uploadedDocuments.length > 0;
+                 
+                 console.log(`Docs check - DOM: ${domHasDocs}, Array: ${arrayHasDocs}`);
+
+                 if (!domHasDocs && !arrayHasDocs) {
+                     isValid = false;
+                     showToast('You must upload at least one document (Identity or Income Proof)', 'error');
+                 }
+            }
+
+            if (!isValid) {
+                showToast('Please fill in all required fields', 'error');
+            }
+
+            return isValid;
+        }
+
+
+        // Populate review content
+        function populateReview() {
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            const reviewHTML = `
+                <div class="card" style="margin-bottom: var(--space-4);">
+                    <div class="card-header">
+                        <h4 class="card-title">Loan Details</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Loan Type:</strong> ${data.loanType}
+                            </div>
+                            <div class="form-group">
+                                <strong>Amount:</strong> ${formatCurrency(parseFloat(data.loanAmount))}
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Term:</strong> ${data.termMonths} months
+                            </div>
+                            <div class="form-group">
+                                <strong>Purpose:</strong> ${data.purpose}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: var(--space-4);">
+                    <div class="card-header">
+                        <h4 class="card-title">Personal Information</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Name:</strong> ${data.firstName} ${data.lastName}
+                            </div>
+                            <div class="form-group">
+                                <strong>Date of Birth:</strong> ${data.dateOfBirth}
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Email:</strong> ${data.email}
+                            </div>
+                            <div class="form-group">
+                                <strong>Phone:</strong> ${data.phone}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <strong>Address:</strong> ${data.address}, ${data.city}, ${data.state} ${data.zipCode}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Employment Information</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Status:</strong> ${data.employmentStatus}
+                            </div>
+                            <div class="form-group">
+                                <strong>Employer:</strong> ${data.employer}
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Occupation:</strong> ${data.occupation}
+                            </div>
+                            <div class="form-group">
+                                <strong>Years Employed:</strong> ${data.yearsEmployed}
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <strong>Annual Income:</strong> ${formatCurrency(parseFloat(data.annualIncome))}
+                            </div>
+                            <div class="form-group">
+                                <strong>Monthly Expenses:</strong> ${formatCurrency(parseFloat(data.monthlyExpenses))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reviewContent').innerHTML = reviewHTML;
+        }
+
+        // Next button
+        nextBtn.addEventListener('click', () => {
+            try {
+                if (validateStep(currentStep)) {
+                    currentStep++;
+                    showStep(currentStep);
+                }
+            } catch (e) {
+                console.error("Next button error:", e);
+                showToast("System error: " + e.message, "error");
+            }
+        });
+
+        // Previous button
+        prevBtn.addEventListener('click', () => {
+            currentStep--;
+            showStep(currentStep);
+        });
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!document.getElementById('termsAccepted').checked) {
+                showToast('Please accept the terms and conditions', 'error');
+                return;
+            }
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            // Add user ID
+            data.customerId = user.id;
+            data.amount = parseFloat(data.loanAmount);
+            data.termMonths = parseInt(data.termMonths);
+            data.annualIncome = parseFloat(data.annualIncome);
+            data.monthlyExpenses = parseFloat(data.monthlyExpenses);
+
+            // Calculate interest rate based on loan type
+            let interestRate = 7.5;
+            if (data.loanType === 'Home Loan') interestRate = 4.5;
+            else if (data.loanType === 'Auto Loan') interestRate = 5.5;
+            else if (data.loanType === 'Personal Loan') interestRate = 9.5;
+            else if (data.loanType === 'Business Loan') interestRate = 8.0;
+            else if (data.loanType === 'Education Loan') interestRate = 6.0;
+
+            data.interestRate = interestRate;
+            data.monthlyPayment = calculateMonthlyPayment(data.amount, interestRate, data.termMonths);
+
+            try {
+                const result = await mockAPI.createLoan(data);
+
+                if (result.success) {
+                    // Link documents to loan
+                    await linkDocumentsToLoan(result.data.id);
+
+                    // Show success message
+                    document.querySelector('.application-card').innerHTML = `
+                        <div class="success-animation">
+                            <div class="success-icon">✓</div>
+                            <h2 style="font-size: var(--text-3xl); margin-bottom: var(--space-4);">Application Submitted!</h2>
+                            <p style="color: var(--text-secondary); font-size: var(--text-lg); margin-bottom: var(--space-8);">
+                                Your loan application has been successfully submitted. We'll review it and get back to you within 24-48 hours.
+                            </p>
+                            <div style="display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap;">
+                                <a href="../dashboard/customer.html" class="btn btn-primary">Go to Dashboard</a>
+                                <a href="list.html" class="btn btn-outline">View My Applications</a>
+                            </div>
+                        </div>
+                    `;
+                    
+                    showToast('Application submitted successfully!', 'success');
+                } else {
+                    showToast(result.message || 'Failed to submit application', 'error');
+                }
+            } catch (error) {
+                console.error('Error submitting application:', error);
+                showToast('An error occurred while submitting your application', 'error');
+            }
+        });
+
+        // Initialize
+        showStep(currentStep);
+    </script>
+</body>
+</html>

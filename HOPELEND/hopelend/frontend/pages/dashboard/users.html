@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+
+    <style>
+         body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+        
+        .content-area {
+            padding: var(--space-8);
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar" id="sidebar">
+             <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="../dashboard/admin.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/list.html" class="sidebar-link">
+                        <span>📋</span>
+                        <span>All Loans</span>
+                    </a>
+                </li>
+                 <li class="sidebar-item">
+                    <a href="users.html" class="sidebar-link active">
+                        <span>👥</span>
+                        <span>Users</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../reports/index.html" class="sidebar-link">
+                        <span>📈</span>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                 <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content" id="mainContent">
+            <div class="top-bar">
+                 <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display: none;" id="menuToggle">
+                        ☰
+                    </button>
+                    <h2 style="margin: 0; font-size: var(--text-xl);">User Management</h2>
+                </div>
+                <div class="user-menu">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Admin</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);">Administrator</div>
+                    </div>
+                     <div class="user-avatar" id="userAvatar">AD</div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="card">
+                    <div style="padding: var(--space-6); border-bottom: 1px solid var(--gray-100);">
+                        <h3 style="margin: 0;">Registered Users</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr><td colspan="5" style="text-align: center;">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script>
+        auth.protectRouteByRole(['admin']);
+        
+        const user = auth.getCurrentUser();
+        document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('userAvatar').textContent = user.firstName[0] + user.lastName[0];
+
+        async function loadUsers() {
+            try {
+                const result = await api.getUsers();
+                 // If the API returns the array directly (as per app.py) or object with data
+                const users = Array.isArray(result) ? result : (result.data || []);
+                
+                const tbody = document.getElementById('usersTableBody');
+                if (users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No users found</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td>#${u.id}</td>
+                        <td>${u.firstName} ${u.lastName}</td>
+                        <td>${u.email}</td>
+                        <td><span class="badge badge-${u.role === 'admin' ? 'approved' : 'pending'}">${u.role}</span></td>
+                        <td>${u.phone || '-'}</td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error("Error loading users", error);
+                document.getElementById('usersTableBody').innerHTML = '<tr><td colspan="5" style="text-align: center; color: red;">Error loading users</td></tr>';
+            }
+        }
+        
+        loadUsers();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

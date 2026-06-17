@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .main-content.sidebar-collapsed {
+            margin-left: 0;
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .content-area {
+            padding: var(--space-8);
+        }
+
+        .page-header {
+            margin-bottom: var(--space-8);
+        }
+
+        .page-title {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-8);
+            flex-wrap: wrap;
+        }
+
+        .loan-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--space-4);
+            transition: all var(--transition-base);
+        }
+
+        .loan-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .loan-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--space-4);
+        }
+
+        .loan-card-body {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .loan-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .loan-info-label {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-1);
+        }
+
+        .loan-info-value {
+            font-size: var(--text-base);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-16) var(--space-8);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="customer.html" class="sidebar-link active">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/apply.html" class="sidebar-link">
+                        <span>📝</span>
+                        <span>Apply for Loan</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/list.html" class="sidebar-link">
+                        <span>📋</span>
+                        <span>My Loans</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../payments/index.html" class="sidebar-link">
+                        <span>💳</span>
+                        <span>Payments</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../documents/index.html" class="sidebar-link">
+                        <span>📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../profile/index.html" class="sidebar-link">
+                        <span>👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display: none;" id="menuToggle">
+                        ☰
+                    </button>
+                    <h2 style="margin: 0; font-size: var(--text-xl);">Customer Portal</h2>
+                </div>
+
+                <div class="user-menu">
+                    <!-- Notification Bell -->
+                    <div style="position: relative; margin-right: var(--space-4);">
+                        <button class="notification-bell" id="notificationBell">
+                            🔔
+                            <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                        </button>
+                        
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="btn btn-link btn-sm" onclick="markAllNotificationsRead()" style="font-size: 11px; padding: 0;">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                <div style="padding: 20px; text-align: center; color: var(--text-secondary);">
+                                    No new notifications
+                                </div>
+                            </div>
+                            <div class="notification-footer">
+                                <a href="notifications.html">View all alerts</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Loading...</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);">Customer</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">JC</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1 class="page-title">Welcome back, <span id="userFirstName">Customer</span>! 👋</h1>
+                    <p style="color: var(--text-secondary); font-size: var(--text-lg);">
+                        Here's an overview of your loan applications and account
+                    </p>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-label">Active Loans</div>
+                        <div class="stat-value" id="activeLoans">0</div>
+                        <div class="stat-change positive">All in good standing</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Total Borrowed</div>
+                        <div class="stat-value" id="totalBorrowed">₹0</div>
+                        <div class="stat-change">Across all loans</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Applications</div>
+                        <div class="stat-value" id="pendingApps">0</div>
+                        <div class="stat-change">Under review</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Next Payment</div>
+                        <div class="stat-value" id="nextPayment">-</div>
+                        <div class="stat-change" id="nextPaymentDate">No upcoming payments</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <a href="../loans/apply.html" class="btn btn-primary">
+                        📝 Apply for New Loan
+                    </a>
+                    <a href="../payments/index.html" class="btn btn-outline">
+                        💳 Make Payment
+                    </a>
+                    <a href="../documents/index.html" class="btn btn-outline">
+                        📄 Upload Documents
+                    </a>
+                </div>
+
+                <!-- My Loans Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">My Loan Applications</h3>
+                    </div>
+                    <div class="card-body" id="loansContainer">
+                        <div style="text-align: center; padding: var(--space-8);">
+                            <div class="loader"></div>
+                            <p style="margin-top: var(--space-4); color: var(--text-secondary);">Loading your loans...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/payment-api.js"></script>
+    <script src="../../js/amortization.js"></script>
+    <script src="../../js/notification-api.js?v=1.1"></script>
+    <script>
+        // Protect route - only customers can access
+        auth.protectRouteByRole(['customer']);
+
+        // Get current user
+        const user = auth.getCurrentUser();
+        
+        // Update user info in UI
+        document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('userFirstName').textContent = user.firstName;
+        document.getElementById('userAvatar').textContent = user.firstName[0] + user.lastName[0];
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Get customer's loans
+                const loansResult = await mockAPI.getLoans({ customerId: user.id });
+                
+                if (loansResult.success || Array.isArray(loansResult)) {
+                    const loans = Array.isArray(loansResult) ? loansResult : loansResult.data;
+                    
+                    // Update statistics
+                    const activeLoans = loans.filter(l => l.status === 'approved' || l.status === 'disbursed');
+                    const pendingLoans = loans.filter(l => l.status === 'pending' || l.status === 'under_review');
+                    const totalBorrowed = activeLoans.reduce((sum, l) => sum + l.amount, 0);
+                    
+                    document.getElementById('activeLoans').textContent = activeLoans.length;
+                    document.getElementById('totalBorrowed').textContent = formatCurrency(totalBorrowed);
+                    document.getElementById('pendingApps').textContent = pendingLoans.length;
+                    
+                    // Calculate next payment & Total Paid
+                    if (activeLoans.length > 0) {
+                        try {
+                            // Fetch payments to calculate total paid
+                            const paymentsResult = await paymentAPI.getPayments({ userId: user.id });
+                            if (paymentsResult.success) {
+                                const totalPaid = paymentsResult.data
+                                    .filter(p => p.status === 'completed')
+                                    .reduce((sum, p) => sum + p.amount, 0);
+                                
+                                // Update a stat card (e.g., Total Borrowed -> Total Paid/Borrowed)
+                                // Or we can add a new card. For now, let's append Total Paid info
+                                document.getElementById('totalBorrowed').innerHTML = `
+                                    ${formatCurrency(totalBorrowed)}
+                                    <div style="font-size: 0.8rem; color: var(--success); margin-top: 4px;">
+                                        Paid: ${formatCurrency(totalPaid)}
+                                    </div>
+                                `;
+                            }
+
+                            // Calculate next payment (sum of monthly payments of active loans)
+                            const nextPaymentAmount = activeLoans.reduce((sum, l) => sum + (l.monthlyPayment || 0), 0);
+                            document.getElementById('nextPayment').textContent = formatCurrency(nextPaymentAmount);
+                            
+                            // Determine next due date (simplification: 30 days from now or based on schedule)
+                            // Ideally we'd fetch schedules, but for dashboard summary, 1st of next month is a good approximation
+                            const nextDate = new Date();
+                            nextDate.setMonth(nextDate.getMonth() + 1);
+                            nextDate.setDate(1);
+                            document.getElementById('nextPaymentDate').textContent = `Due ${formatDate(nextDate.toISOString())}`;
+                        } catch (err) {
+                            console.error('Error calculating payment stats:', err);
+                        }
+                    } else {
+                         document.getElementById('nextPayment').textContent = '-';
+                         document.getElementById('nextPaymentDate').textContent = 'No upcoming payments';
+                    }
+                    
+                    // Display loans
+                    displayLoans(loans);
+                } else {
+                    showToast('Failed to load loans', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Error loading dashboard data', 'error');
+            }
+        }
+
+        function displayLoans(loans) {
+            const container = document.getElementById('loansContainer');
+            
+            if (loans.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3 style="margin-bottom: var(--space-2);">No Loan Applications Yet</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-6);">
+                            Start your journey by applying for a loan
+                        </p>
+                        <a href="../loans/apply.html" class="btn btn-primary">Apply for Loan</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = loans.map(loan => `
+                <div class="loan-card">
+                    <div class="loan-card-header">
+                        <div>
+                            <h4 style="font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-2);">
+                                ${loan.loanType}
+                            </h4>
+                            <p style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                Application #${loan.id} • Applied ${formatDate(loan.createdAt)}
+                            </p>
+                        </div>
+                        <span class="badge badge-${loan.status.replace('_', '-')}">${loan.status.replace('_', ' ')}</span>
+                    </div>
+                    
+                    <div class="loan-card-body">
+                        <div class="loan-info-item">
+                            <div class="loan-info-label">Loan Amount</div>
+                            <div class="loan-info-value">${formatCurrency(loan.amount)}</div>
+                        </div>
+                        
+                        <div class="loan-info-item">
+                            <div class="loan-info-label">Interest Rate</div>
+                            <div class="loan-info-value">${loan.interestRate || '10.0'}%</div>
+                        </div>
+                        
+                        <div class="loan-info-item">
+                            <div class="loan-info-label">Term</div>
+                            <div class="loan-info-value">${loan.termMonths} months</div>
+                        </div>
+                        
+                        ${loan.monthlyPayment ? `
+                        <div class="loan-info-item">
+                            <div class="loan-info-label">Monthly Payment</div>
+                            <div class="loan-info-value">${formatCurrency(loan.monthlyPayment)}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--gray-200); display: flex; gap: var(--space-3);">
+                        <a href="../loans/details.html?id=${loan.id}" class="btn btn-outline btn-sm">View Details</a>
+                        ${(loan.status === 'approved' || loan.status === 'disbursed') ? `
+                            <a href="../payments/index.html?loanId=${loan.id}" class="btn btn-primary btn-sm">Make Payment</a>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show mobile menu button on small screens
+        window.addEventListener('resize', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'block';
+            } else {
+                menuToggle.style.display = 'none';
+            }
+        });
+
+        // Initial check
+        if (window.innerWidth <= 768) {
+            document.getElementById('menuToggle').style.display = 'block';
+        }
+
+        // Notification Logic
+        const bell = document.getElementById('notificationBell');
+        const dropdown = document.getElementById('notificationDropdown');
+        const badge = document.getElementById('notificationBadge');
+        const list = document.getElementById('notificationList');
+
+        if (bell) {
+            bell.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+                if (dropdown.classList.contains('active')) {
+                    loadRecentNotifications();
+                }
+            });
+
+            document.addEventListener('click', () => {
+                dropdown.classList.remove('active');
+            });
+
+            dropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        }
+
+        async function loadRecentNotifications() {
+            const result = await notificationAPI.getNotifications({ userId: user.id });
+            if (result.success) {
+                updateNotificationUI(result.data, result.unreadCount);
+            }
+        }
+
+        function updateNotificationUI(notifications, unreadCount) {
+            if (!badge || !list) return;
+
+            // Update badge
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            // Update list
+            if (notifications.length === 0) {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-secondary);">No notifications</div>';
+                return;
+            }
+
+            list.innerHTML = notifications.slice(0, 5).map(n => `
+                <div class="notification-item ${n.isRead ? '' : 'unread'}" onclick="handleNotifClick(${n.id})">
+                    <div class="notification-icon ${n.type}">${n.type === 'success' ? '✅' : (n.type === 'danger' ? '🚨' : 'ℹ️')}</div>
+                    <div class="notification-content">
+                        <span class="notification-title">${n.title}</span>
+                        <span class="notification-message">${n.message}</span>
+                        <span class="notification-time">${timeSince(n.createdAt)} ago</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function handleNotifClick(id) {
+            await notificationAPI.markAsRead(id);
+            loadRecentNotifications();
+        }
+
+        async function markAllNotificationsRead() {
+            await notificationAPI.markAllAsRead(user.id);
+            loadRecentNotifications();
+        }
+
+        function timeSince(date) {
+            const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes";
+            return Math.floor(seconds) + " seconds";
+        }
+
+        // Poll for updates every 60s
+        setInterval(loadRecentNotifications, 60000);
+        loadRecentNotifications();
+
+        // Load dashboard on page load
+        loadDashboard();
+    </script>
+</body>
+</html>

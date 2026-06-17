@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+
+        .content-area {
+            padding: var(--space-8);
+            max-width: 1000px;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+            border-radius: var(--radius-2xl);
+            padding: var(--space-8);
+            color: white;
+            margin-bottom: var(--space-6);
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .profile-header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            border: 4px solid white;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .profile-info h1 {
+            color: white;
+            font-size: var(--text-4xl);
+            margin-bottom: var(--space-2);
+        }
+
+        .profile-info p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: var(--text-lg);
+        }
+
+        .profile-tabs {
+            display: flex;
+            gap: var(--space-2);
+            margin-bottom: var(--space-6);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .profile-tab {
+            padding: var(--space-4) var(--space-6);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all var(--transition-base);
+        }
+
+        .profile-tab:hover {
+            color: var(--primary-600);
+        }
+
+        .profile-tab.active {
+            color: var(--primary-600);
+            border-bottom-color: var(--primary-600);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--space-6);
+        }
+
+        .profile-card-title {
+            font-size: var(--text-xl);
+            font-weight: 700;
+            margin-bottom: var(--space-6);
+            color: var(--text-primary);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-6);
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-2);
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: var(--text-base);
+            color: var(--text-primary);
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 56px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--gray-300);
+            border-radius: var(--radius-full);
+            transition: var(--transition-base);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: var(--transition-base);
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary-500);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(28px);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .profile-header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="../dashboard/customer.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/apply.html" class="sidebar-link">
+                        <span>📝</span>
+                        <span>Apply for Loan</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/list.html" class="sidebar-link">
+                        <span>📋</span>
+                        <span>My Loans</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../payments/index.html" class="sidebar-link">
+                        <span>💳</span>
+                        <span>Payments</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../documents/index.html" class="sidebar-link">
+                        <span>📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="index.html" class="sidebar-link active">
+                        <span>👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display: none;" id="menuToggle">
+                        ☰
+                    </button>
+                    <h2 style="margin: 0; font-size: var(--text-xl);">Profile</h2>
+                </div>
+
+                <div class="user-menu">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Loading...</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);">Customer</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">JC</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <div class="profile-header-content">
+                        <div class="profile-avatar-large" id="profileAvatarLarge">JC</div>
+                        <div class="profile-info">
+                            <h1 id="profileName">John Customer</h1>
+                            <p id="profileEmail">john.customer@example.com</p>
+                            <p style="opacity: 0.8; margin-top: var(--space-2);">
+                                Member since January 2026
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tabs -->
+                <div class="profile-tabs">
+                    <button class="profile-tab active" data-tab="personal">Personal Information</button>
+                    <button class="profile-tab" data-tab="security">Security</button>
+                    <button class="profile-tab" data-tab="preferences">Preferences</button>
+                </div>
+
+                <!-- Personal Information Tab -->
+                <div class="tab-content active" id="personal">
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Personal Details</h3>
+                        <form id="personalInfoForm">
+                            <div class="info-grid">
+                                <div class="form-group">
+                                    <label for="firstName">First Name</label>
+                                    <input type="text" id="firstName" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="lastName">Last Name</label>
+                                    <input type="text" id="lastName" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="phone">Phone Number</label>
+                                    <input type="tel" id="phone" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="dateOfBirth">Date of Birth</label>
+                                    <input type="date" id="dateOfBirth" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="occupation">Occupation</label>
+                                    <input type="text" id="occupation" class="form-control">
+                                </div>
+                            </div>
+
+                            <div style="margin-top: var(--space-6);">
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Address</h3>
+                        <form id="addressForm">
+                            <div class="form-group">
+                                <label for="address">Street Address</label>
+                                <input type="text" id="address" class="form-control">
+                            </div>
+
+                            <div class="info-grid">
+                                <div class="form-group">
+                                    <label for="city">City</label>
+                                    <input type="text" id="city" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="state">State</label>
+                                    <input type="text" id="state" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="zipCode">ZIP Code</label>
+                                    <input type="text" id="zipCode" class="form-control">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="country">Country</label>
+                                    <input type="text" id="country" class="form-control" value="United States">
+                                </div>
+                            </div>
+
+                            <div style="margin-top: var(--space-6);">
+                                <button type="submit" class="btn btn-primary">Save Address</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Security Tab -->
+                <div class="tab-content" id="security">
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Change Password</h3>
+                        <form id="passwordForm">
+                            <div class="form-group">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" class="form-control" required>
+                            </div>
+
+                            <div style="margin-top: var(--space-6);">
+                                <button type="submit" class="btn btn-primary">Update Password</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Two-Factor Authentication</h3>
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">Enable 2FA</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Add an extra layer of security to your account
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="twoFactorToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Active Sessions</h3>
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">🖥️ Windows PC</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Current session • Last active: Just now
+                                </div>
+                            </div>
+                            <button class="btn btn-outline btn-sm">Logout</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preferences Tab -->
+                <div class="tab-content" id="preferences">
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Notification Settings</h3>
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">Email Notifications</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Receive email updates about your loans
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">SMS Notifications</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Get text messages for important updates
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">Payment Reminders</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Remind me before payment due dates
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">Marketing Emails</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Receive promotional offers and updates
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3 class="profile-card-title">Language & Region</h3>
+                        <div class="form-group">
+                            <label for="language">Language</label>
+                            <select id="language" class="form-control">
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="timezone">Timezone</label>
+                            <select id="timezone" class="form-control">
+                                <option value="est">Eastern Time (ET)</option>
+                                <option value="cst">Central Time (CT)</option>
+                                <option value="mst">Mountain Time (MT)</option>
+                                <option value="pst">Pacific Time (PT)</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-primary">Save Preferences</button>
+                    </div>
+
+                    <div class="profile-card" style="border: 2px solid var(--error); background: rgba(239, 68, 68, 0.05);">
+                        <h3 class="profile-card-title" style="color: var(--error);">Danger Zone</h3>
+                        <div class="settings-item">
+                            <div>
+                                <div style="font-weight: 600; margin-bottom: var(--space-1);">Delete Account</div>
+                                <div style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                    Permanently delete your account and all data
+                                </div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" style="border-color: var(--error); color: var(--error);" onclick="deleteAccount()">
+                                Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/profile-api.js"></script>
+    <script>
+        // Protect route - only customers can access
+        auth.protectRouteByRole(['customer', 'admin', 'loan_officer']);
+
+        // Get current user
+        const user = auth.getCurrentUser();
+        
+        // Update user info in UI
+        document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('userAvatar').textContent = user.firstName[0] + user.lastName[0];
+        document.getElementById('profileAvatarLarge').textContent = user.firstName[0] + user.lastName[0];
+        document.getElementById('profileName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('profileEmail').textContent = user.email;
+
+        // Load profile from API
+        async function loadProfile() {
+            try {
+                const result = await getProfile(user.id);
+                
+                if (result.success) {
+                    const profile = result.data;
+                    
+                    // Update UI with profile data
+                    document.getElementById('profileName').textContent = `${profile.firstName} ${profile.lastName}`;
+                    document.getElementById('profileEmail').textContent = profile.email;
+                    
+                    // Pre-fill personal information
+                    document.getElementById('firstName').value = profile.firstName || '';
+                    document.getElementById('lastName').value = profile.lastName || '';
+                    document.getElementById('email').value = profile.email || '';
+                    document.getElementById('phone').value = profile.phone || '';
+                    document.getElementById('dateOfBirth').value = profile.dateOfBirth || '';
+                    document.getElementById('occupation').value = profile.occupation || '';
+                    
+                    // Pre-fill address
+                    document.getElementById('address').value = profile.address || '';
+                    document.getElementById('city').value = profile.city || '';
+                    document.getElementById('state').value = profile.state || '';
+                    document.getElementById('zipCode').value = profile.zipCode || '';
+                    document.getElementById('country').value = profile.country || 'United States';
+                    
+                    // Set preferences toggles
+                    if (profile.preferences) {
+                        const emailToggle = document.querySelector('input[type="checkbox"]');
+                        const smsToggle = document.querySelectorAll('input[type="checkbox"]')[1];
+                        const paymentToggle = document.querySelectorAll('input[type="checkbox"]')[2];
+                        const marketingToggle = document.querySelectorAll('input[type="checkbox"]')[3];
+                        
+                        if (emailToggle) emailToggle.checked = profile.preferences.emailNotifications;
+                        if (smsToggle) smsToggle.checked = profile.preferences.smsNotifications;
+                        if (paymentToggle) paymentToggle.checked = profile.preferences.paymentReminders;
+                        if (marketingToggle) marketingToggle.checked = profile.preferences.marketingEmails;
+                    }
+                    
+                    // Set settings
+                    if (profile.settings) {
+                        document.getElementById('language').value = profile.settings.language || 'en';
+                        document.getElementById('timezone').value = profile.settings.timezone || 'est';
+                        document.getElementById('twoFactorToggle').checked = profile.settings.twoFactorEnabled || false;
+                    }
+                } else {
+                    showToast('Failed to load profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showToast('Error loading profile', 'error');
+            }
+        }
+
+        // Load profile on page load
+        loadProfile();
+
+        // Tab switching
+        document.querySelectorAll('.profile-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                // Add active class to clicked tab and corresponding content
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Personal info form
+        document.getElementById('personalInfoForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const profileData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                phone: document.getElementById('phone').value,
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                occupation: document.getElementById('occupation').value
+            };
+
+            try {
+                const result = await updateProfile(user.id, profileData);
+                
+                if (result.success) {
+                    // Update localStorage with new data
+                    const updatedUser = result.data;
+                    localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                    
+                    // Update UI
+                    document.getElementById('userName').textContent = `${updatedUser.firstName} ${updatedUser.lastName}`;
+                    document.getElementById('profileName').textContent = `${updatedUser.firstName} ${updatedUser.lastName}`;
+                    document.getElementById('profileAvatarLarge').textContent = updatedUser.firstName[0] + updatedUser.lastName[0];
+                    document.getElementById('userAvatar').textContent = updatedUser.firstName[0] + updatedUser.lastName[0];
+                    
+                    showToast('Profile updated successfully!', 'success');
+                } else {
+                    showToast(result.message || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showToast('Error updating profile', 'error');
+            }
+        });
+
+        // Address form
+        document.getElementById('addressForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const addressData = {
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                zipCode: document.getElementById('zipCode').value,
+                country: document.getElementById('country').value
+            };
+
+            try {
+                const result = await updateProfile(user.id, addressData);
+                
+                if (result.success) {
+                    showToast('Address updated successfully!', 'success');
+                } else {
+                    showToast(result.message || 'Failed to update address', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating address:', error);
+                showToast('Error updating address', 'error');
+            }
+        });
+
+        // Password form
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (newPass !== confirm) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            if (newPass.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+
+            try {
+                const result = await changePassword(user.id, current, newPass);
+                
+                if (result.success) {
+                    showToast('Password updated successfully!', 'success');
+                    this.reset();
+                } else {
+                    showToast(result.message || 'Failed to change password', 'error');
+                }
+            } catch (error) {
+                console.error('Error changing password:', error);
+                showToast('Error changing password', 'error');
+            }
+        });
+
+        // Preferences - Save button
+        document.querySelector('#preferences .btn-primary').addEventListener('click', async function(e) {
+            e.preventDefault();
+            
+            const toggles = document.querySelectorAll('#preferences input[type="checkbox"]');
+            const preferences = {
+                emailNotifications: toggles[0]?.checked || false,
+                smsNotifications: toggles[1]?.checked || false,
+                paymentReminders: toggles[2]?.checked || false,
+                marketingEmails: toggles[3]?.checked || false
+            };
+
+            try {
+                const result = await updatePreferences(user.id, preferences);
+                
+                if (result.success) {
+                    showToast('Preferences updated successfully!', 'success');
+                } else {
+                    showToast(result.message || 'Failed to update preferences', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating preferences:', error);
+                showToast('Error updating preferences', 'error');
+            }
+        });
+
+        // Settings - Language & Timezone
+        document.querySelector('#preferences .btn-primary:last-of-type').addEventListener('click', async function(e) {
+            e.preventDefault();
+            
+            const settings = {
+                language: document.getElementById('language').value,
+                timezone: document.getElementById('timezone').value,
+                twoFactorEnabled: document.getElementById('twoFactorToggle').checked
+            };
+
+            try {
+                const result = await updateSettings(user.id, settings);
+                
+                if (result.success) {
+                    showToast('Settings updated successfully!', 'success');
+                } else {
+                    showToast(result.message || 'Failed to update settings', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating settings:', error);
+                showToast('Error updating settings', 'error');
+            }
+        });
+
+        // Delete account
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                if (confirm('This will permanently delete all your data. Are you absolutely sure?')) {
+                    showToast('Account deletion initiated. You will receive a confirmation email.', 'info');
+                }
+            }
+        }
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show mobile menu button on small screens
+        window.addEventListener('resize', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'block';
+            } else {
+                menuToggle.style.display = 'none';
+            }
+        });
+
+        // Initial check
+        if (window.innerWidth <= 768) {
+            document.getElementById('menuToggle').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Details - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+
+        .content-area {
+            padding: var(--space-8);
+            max-width: 1200px;
+        }
+
+        .loan-header {
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+            color: white;
+            padding: var(--space-8);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--space-6);
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loan-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .loan-header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .loan-icon-large {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-2xl);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: var(--space-4);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+        }
+
+        .detail-card-title {
+            font-size: var(--text-lg);
+            font-weight: 700;
+            margin-bottom: var(--space-4);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .amortization-table {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background: var(--gray-50);
+        }
+
+        .table th {
+            padding: var(--space-3);
+            text-align: left;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table td {
+            padding: var(--space-3);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .timeline {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: var(--space-8);
+            padding-bottom: var(--space-6);
+            border-left: 2px solid var(--gray-200);
+        }
+
+        .timeline-item:last-child {
+            border-left-color: transparent;
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -9px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary-500);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary-500);
+        }
+
+        .timeline-item.completed .timeline-dot {
+            background: var(--success);
+            box-shadow: 0 0 0 2px var(--success);
+        }
+
+        .timeline-item.pending .timeline-dot {
+            background: var(--gray-300);
+            box-shadow: 0 0 0 2px var(--gray-300);
+        }
+
+        .timeline-date {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-1);
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+        }
+
+        .timeline-description {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item" data-role="customer">
+                    <a href="../dashboard/customer.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item" data-role="loan_officer" style="display: none;">
+                    <a href="../dashboard/officer.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="apply.html" class="sidebar-link">
+                        <span>📝</span>
+                        <span>Apply for Loan</span>
+                    </a>
+                </li>
+                <li class="sidebar-item" id="myLoansItem">
+                    <a href="list.html" class="sidebar-link active">
+                        <span>📋</span>
+                        <span>My Loans</span>
+                    </a>
+                </li>
+                <!-- Officer specific links -->
+                <li class="sidebar-item" data-role="loan_officer" style="display: none;">
+                    <a href="../loans/list.html" class="sidebar-link">
+                        <span>📋</span>
+                        <span>All Applications</span>
+                    </a>
+                </li>
+                <li class="sidebar-item" data-role="customer">
+                    <a href="../payments/index.html" class="sidebar-link">
+                        <span>💳</span>
+                        <span>Payments</span>
+                    </a>
+                </li>
+                <li class="sidebar-item" data-role="customer">
+                    <a href="../documents/index.html" class="sidebar-link">
+                        <span>📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../profile/index.html" class="sidebar-link">
+                        <span>👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <a href="list.html" class="btn btn-outline btn-sm">← Back to Loans</a>
+                </div>
+
+                <div class="user-menu">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Loading...</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);" id="userRole" class="user-role-label">Customer</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">JC</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Loading State -->
+                <div id="loadingState" style="text-align: center; padding: var(--space-16);">
+                    <div class="loader"></div>
+                    <p style="margin-top: var(--space-4); color: var(--text-secondary);">Loading loan details...</p>
+                </div>
+
+                <!-- Loan Details Content -->
+                <div id="loanContent" style="display: none;">
+                    <!-- Loan Header -->
+                    <div class="loan-header">
+                        <div class="loan-header-content">
+                            <div class="loan-icon-large" id="loanIcon">💰</div>
+                            <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-2); color: white;" id="loanTitle">
+                                Personal Loan
+                            </h1>
+                            <p style="font-size: var(--text-lg); opacity: 0.9; margin-bottom: var(--space-4);" id="loanSubtitle">
+                                Application #12345
+                            </p>
+                            <div id="loanStatus"></div>
+                        </div>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="details-grid">
+                        <!-- Loan Information -->
+                        <div class="detail-card">
+                            <h3 class="detail-card-title">💰 Loan Information</h3>
+                            <div id="loanInfo"></div>
+                        </div>
+
+                        <!-- Personal Information -->
+                        <div class="detail-card">
+                            <h3 class="detail-card-title">👤 Borrower Information</h3>
+                            <div id="borrowerInfo"></div>
+                        </div>
+
+                        <!-- Employment Information -->
+                        <div class="detail-card">
+                            <h3 class="detail-card-title">💼 Employment Details</h3>
+                            <div id="employmentInfo"></div>
+                        </div>
+
+                        <!-- Loan Documents -->
+                        <div class="detail-card" id="documentsSection">
+                             <h3 class="detail-card-title">📄 Loan Documents</h3>
+                             <div id="loanDocuments"></div>
+                        </div>
+                    </div>
+
+                    <!-- Amortization Schedule -->
+                    <div class="amortization-table" id="amortizationSection" style="display: none;">
+                        <h3 style="font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-6);">
+                            📊 Amortization Schedule
+                        </h3>
+                        <div style="overflow-x: auto;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment #</th>
+                                        <th>Date</th>
+                                        <th>Payment</th>
+                                        <th>Principal</th>
+                                        <th>Interest</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="amortizationTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Payment History -->
+                    <div class="card" id="paymentHistorySection" style="margin-top: var(--space-6); display: none;">
+                        <div class="card-header">
+                            <h3 class="card-title">💳 Payment History</h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="overflow-x: auto;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Status</th>
+                                            <th>Transaction ID</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="paymentHistoryTable">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="timeline" style="margin-top: var(--space-6);">
+                        <h3 style="font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-6);">
+                            📅 Application Timeline
+                        </h3>
+                        <div id="timelineContent"></div>
+                    </div>
+
+                    <!-- Admin/Officer Actions -->
+                    <div id="approvalActions" style="margin-top: var(--space-6); display: none;">
+                        <div class="card" style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-left: 4px solid var(--primary-500);">
+                            <div class="card-body">
+                                <h3 style="font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-4); color: var(--text-primary);">
+                                    🔐 Loan Application Review
+                                </h3>
+                                <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">
+                                    Review this application and perform actions below. Note: Approval and Rejection require all documents to be verified.
+                                </p>
+                                
+                                <!-- Verification Summary Status -->
+                                <div id="verificationSummary" style="margin-bottom: var(--space-6);">
+                                    <div class="loader-sm"></div>
+                                </div>
+
+                                <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+                                    <button class="btn btn-success" onclick="showStatusModal('approved')" id="approveBtn">
+                                        ✓ Approve Loan
+                                    </button>
+                                    <button class="btn btn-danger" onclick="showStatusModal('rejected')" id="rejectBtn">
+                                        ✕ Reject Loan
+                                    </button>
+                                    <button class="btn btn-outline" onclick="showStatusModal('under_review')" id="reviewBtn">
+                                        👁️ Mark Under Review
+                                    </button>
+                                    <button class="btn btn-primary" onclick="showStatusModal('disbursed')" id="disburseBtn">
+                                        💰 Mark as Disbursed
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div style="margin-top: var(--space-6); display: flex; gap: var(--space-4); flex-wrap: wrap;">
+                        <a href="../payments/index.html" class="btn btn-primary" id="makePaymentBtn" style="display: none;">
+                            💳 Make Payment
+                        </a>
+                        <button class="btn btn-outline" onclick="window.print()">
+                            🖨️ Print Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div class="modal-overlay" id="statusModal" style="display: none;">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Update Loan Status</h3>
+                <button class="modal-close" onclick="closeModal('statusModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalVerificationWarning" style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius-lg); padding: var(--space-3); margin-bottom: var(--space-4); display: none;">
+                    <div style="display: flex; gap: var(--space-2); align-items: flex-start;">
+                        <span style="font-size: 1.25rem;">⚠️</span>
+                        <div>
+                            <div style="font-weight: 600; color: #92400e; font-size: var(--text-sm);">Documents Pending Verification</div>
+                            <div style="font-size: var(--text-xs); color: #b45309; margin-top: 2px;">This action is blocked until all uploaded documents are verified by an officer.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="newStatus" class="form-label">New Status</label>
+                    <select id="newStatus" class="form-input">
+                        <option value="pending">Pending</option>
+                        <option value="under_review">Under Review</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="disbursed">Disbursed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusNotes" class="form-label">Notes (Optional)</label>
+                    <textarea 
+                        id="statusNotes" 
+                        class="form-input" 
+                        rows="4" 
+                        placeholder="Add any comments or reasons for this status change..."
+                    ></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('statusModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmStatusUpdate()">Confirm Update</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/payment-api.js"></script>
+    <script src="../../js/amortization.js"></script>
+    <script src="../../js/document-viewer.js"></script>
+    <script src="../../js/loan-documents.js"></script>
+    <script>
+        // Initialize
+        const urlParams = new URLSearchParams(window.location.search);
+        const loanId = urlParams.get('id');
+        window.currentLoan = null;
+
+        if (!loanId) {
+            showToast('Invalid loan ID', 'error');
+            setTimeout(() => window.location.href = 'list.html', 2000);
+        }
+
+        // Check auth
+        if (!auth.isAuthenticated()) {
+            window.location.href = '../../index.html';
+        }
+
+        // Global variables for other scripts (like loan-documents.js)
+        window.loanId = loanId;
+        window.user = auth.getCurrentUser();
+        const user = window.user;
+
+        // Update sidebar based on role
+        document.querySelectorAll('.sidebar-item[data-role]').forEach(item => {
+            if (item.dataset.role === user.role || (user.role === 'admin' && item.dataset.role === 'loan_officer')) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        // Update user info in header
+        const userNameValues = document.querySelectorAll('#userName');
+        if (userNameValues.length > 0) {
+            userNameValues.forEach(el => el.textContent = `${user.firstName} ${user.lastName}`);
+        }
+        const userAvatarValues = document.querySelectorAll('#userAvatar');
+        if (userAvatarValues.length > 0) {
+            userAvatarValues.forEach(el => el.textContent = user.firstName[0] + user.lastName[0]);
+        }
+        const userRoleValues = document.querySelectorAll('.user-role-label');
+        if (userRoleValues.length > 0) {
+             userRoleValues.forEach(el => el.textContent = user.role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()));
+        }
+
+        // Load loan details
+        async function loadLoanDetails() {
+            try {
+                const [loanResult, docResult] = await Promise.all([
+                    mockAPI.getLoan(loanId),
+                    mockAPI.getLoanDocuments(loanId)
+                ]);
+                
+                if (loanResult.success) {
+                    window.currentLoan = loanResult.data;
+                    const docs = docResult.success ? docResult.data : [];
+                    
+                    displayLoanDetails(window.currentLoan, docs);
+                    
+                    if (currentLoan.status === 'approved' || currentLoan.status === 'disbursed') {
+                        loadPaymentHistory(loanId);
+                    }
+                    
+                    // Display documents
+                    if (typeof loadLoanDocuments === 'function') {
+                        loadLoanDocuments(loanId);
+                    } else {
+                        console.error('loadLoanDocuments function not found');
+                    }
+                } else {
+                    showToast('Loan not found', 'error');
+                    setTimeout(() => window.location.href = 'list.html', 2000);
+                }
+            } catch (error) {
+                console.error('Error loading loan:', error);
+                const loadingState = document.getElementById('loadingState');
+                if (loadingState) loadingState.style.display = 'none';
+                showToast(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadPaymentHistory(id) {
+            try {
+                const result = await paymentAPI.getLoanPayments(id);
+                if (result.success) {
+                    const payments = result.data;
+                    const tableBody = document.getElementById('paymentHistoryTable');
+                    const section = document.getElementById('paymentHistorySection');
+                    
+                    if (payments.length > 0) {
+                        section.style.display = 'block';
+                        tableBody.innerHTML = payments.map(payment => `
+                            <tr>
+                                <td>${formatDate(payment.paymentDate || payment.dueDate)}</td>
+                                <td style="font-weight: 600;">${formatCurrency(payment.amount)}</td>
+                                <td>${capitalize(payment.paymentMethod || 'manual')}</td>
+                                <td>
+                                    <span class="badge badge-${payment.status === 'completed' ? 'success' : (payment.status === 'overdue' ? 'danger' : 'warning')}">
+                                        ${capitalize(payment.status)}
+                                    </span>
+                                </td>
+                                <td style="font-family: monospace; color: var(--text-secondary);">${payment.transactionId || '-'}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading payment history:', error);
+            }
+        }
+
+        function capitalize(str) {
+             return str ? str.charAt(0).toUpperCase() + str.slice(1) : '-';
+        }
+
+        // Placeholder for getScoreColor if not defined elsewhere
+        function getScoreColor(score) {
+            if (score >= 700) return 'var(--success-500)';
+            if (score >= 600) return 'var(--warning-500)';
+            return 'var(--danger-500)';
+        }
+
+        function displayLoanDetails(loan, docs = []) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('loanContent').style.display = 'block';
+
+            // Basic Info
+            document.getElementById('loanIcon').textContent = getLoanIcon(loan.loanType);
+            document.getElementById('loanTitle').textContent = loan.loanType;
+            document.getElementById('loanSubtitle').textContent = `Application #${loan.id} • Applied ${formatDate(loan.createdAt)}`;
+            document.getElementById('loanStatus').innerHTML = `
+                <span class="badge badge-${loan.status.replace('_', '-')}" style="font-size: var(--text-base); padding: var(--space-2) var(--space-4);">
+                    ${loan.status.replace('_', ' ')}
+                </span>
+            `;
+
+            document.getElementById('loanInfo').innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Loan Amount</span>
+                    <span class="detail-value">${formatCurrency(loan.amount)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Interest Rate</span>
+                    <span class="detail-value">${loan.interestRate}%</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Loan Term</span>
+                    <span class="detail-value">${loan.termMonths} months</span>
+                </div>
+                ${loan.monthlyPayment ? `
+                <div class="detail-row">
+                    <span class="detail-label">Monthly Payment</span>
+                    <span class="detail-value">${formatCurrency(loan.monthlyPayment)}</span>
+                </div>` : ''}
+                <div class="detail-row">
+                    <span class="detail-label">Purpose</span>
+                    <span class="detail-value">${loan.purpose || 'Not specified'}</span>
+                </div>
+            `;
+
+            document.getElementById('borrowerInfo').innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Name</span>
+                    <span class="detail-value">${loan.firstName} ${loan.lastName}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value">${loan.email}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Phone</span>
+                    <span class="detail-value">${loan.phone || 'Not provided'}</span>
+                </div>
+            `;
+
+            document.getElementById('employmentInfo').innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value">${loan.employmentStatus || 'Not provided'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Employer</span>
+                    <span class="detail-value">${loan.employer || 'Not provided'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Annual Income</span>
+                    <span class="detail-value">${loan.annualIncome ? formatCurrency(loan.annualIncome) : 'Not provided'}</span>
+                </div>
+            `;
+
+            if (loan.status === 'approved' || loan.status === 'disbursed') {
+                displayAmortizationSchedule(loan);
+                document.getElementById('makePaymentBtn').style.display = 'inline-block';
+            }
+
+            displayTimeline(loan, docs);
+            updateApprovalActions(loan, docs);
+        }
+
+        function displayAmortizationSchedule(loan) {
+            const schedule = generateAmortizationSchedule(loan.amount, loan.interestRate, loan.termMonths);
+            const tableBody = document.getElementById('amortizationTable');
+            tableBody.innerHTML = schedule.map(payment => `
+                <tr>
+                    <td>${payment.paymentNumber}</td>
+                    <td>${payment.date}</td>
+                    <td>${formatCurrency(payment.payment)}</td>
+                    <td>${formatCurrency(payment.principal)}</td>
+                    <td>${formatCurrency(payment.interest)}</td>
+                    <td>${formatCurrency(payment.balance)}</td>
+                </tr>
+            `).join('');
+            document.getElementById('amortizationSection').style.display = 'block';
+        }
+
+        function displayTimeline(loan, docs = []) {
+            const timeline = [
+                { date: loan.createdAt, title: 'Application Submitted', description: 'Submitted', status: 'completed' },
+                { date: loan.updatedAt, title: 'In Review', description: 'Under Review', status: loan.status === 'pending' ? 'pending' : 'completed' }
+            ];
+
+            // Add Document Verification Step if docs are verified
+            if (docs.length > 0) {
+                const verifiedDocs = docs.filter(d => d.isVerified || d.is_verified);
+                const allVerified = verifiedDocs.length === docs.length;
+                
+                if (verifiedDocs.length > 0) {
+                    // Use the latest verification date if available, otherwise latest upload date
+                    const latestDocDate = verifiedDocs.sort((a,b) => new Date(b.verification_date || b.upload_date) - new Date(a.verification_date || a.upload_date))[0];
+                    timeline.push({
+                        date: latestDocDate.verification_date || latestDocDate.upload_date,
+                        title: 'Document Verification',
+                        description: allVerified ? '✅ All Documents Verified' : `⏳ ${verifiedDocs.length}/${docs.length} Verified`,
+                        status: allVerified ? 'completed' : 'pending'
+                    });
+                }
+            }
+
+            if (loan.status === 'approved' || loan.status === 'disbursed') {
+                timeline.push({ date: loan.updatedAt, title: 'Approved', description: 'Congratulation!', status: 'completed' });
+            }
+            if (loan.status === 'disbursed') {
+                timeline.push({ date: loan.updatedAt, title: 'Disbursed', description: 'Funds transferred', status: 'completed' });
+            }
+            if (loan.status === 'rejected') {
+                timeline.push({ date: loan.updatedAt, title: 'Rejected', description: 'Sorry', status: 'completed' });
+            }
+
+            document.getElementById('timelineContent').innerHTML = timeline.map(item => `
+                <div class="timeline-item ${item.status}">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">${formatDate(item.date)}</div>
+                    <div class="timeline-title">${item.title}</div>
+                    <div class="timeline-description">${item.description}</div>
+                </div>`).join('');
+        }
+
+        async function updateApprovalActions(loan, docs = null) {
+            const approvalSection = document.getElementById('approvalActions');
+            if (user.role === 'admin' || user.role === 'loan_officer') {
+                approvalSection.style.display = 'block';
+                const approveBtn = document.getElementById('approveBtn');
+                const rejectBtn = document.getElementById('rejectBtn');
+                const reviewBtn = document.getElementById('reviewBtn');
+                const disburseBtn = document.getElementById('disburseBtn');
+                const summaryEl = document.getElementById('verificationSummary');
+                
+                // Get docs if not provided
+                if (!docs) {
+                    try {
+                        const res = await window.mockAPI.getLoanDocuments(loan.id);
+                        docs = res.success ? res.data : [];
+                    } catch(e) { docs = []; }
+                }
+
+                const verifiedCount = docs.filter(d => {
+                    // Be extremely thorough with naming variations
+                    return d.isVerified === true || d.is_verified === true || 
+                           d.isVerified === 1 || d.is_verified === 1 ||
+                           d.status === 'verified';
+                }).length;
+                const totalDocs = docs.length;
+                const allVerified = totalDocs > 0 && verifiedCount === totalDocs;
+
+                console.log(`Update actions: ${verifiedCount}/${totalDocs} verified. allVerified=${allVerified}`);
+
+                if (summaryEl) {
+                    if (totalDocs === 0) {
+                        summaryEl.innerHTML = `<div style="padding: 12px; background: #fee2e2; color: #991b1b; border-radius: 8px; font-size: 0.9rem; border: 1px solid #fecaca; display: flex; align-items: center; gap: 8px;">
+                            <span>❌</span> No documents uploaded yet. Approval is blocked.
+                        </div>`;
+                    } else if (allVerified) {
+                        summaryEl.innerHTML = `<div style="padding: 12px; background: #dcfce7; color: #166534; border-radius: 8px; font-size: 0.9rem; border: 1px solid #bbf7d0; display: flex; align-items: center; gap: 8px;">
+                            <span>✅</span> All ${totalDocs} documents verified. Ready for decision.
+                        </div>`;
+                    } else {
+                        summaryEl.innerHTML = `<div style="padding: 12px; background: #fffbeb; color: #92400e; border-radius: 8px; font-size: 0.9rem; border: 1px solid #fef3c7; display: flex; align-items: center; gap: 8px;">
+                            <span>⏳</span> Verification Progress: ${verifiedCount}/${totalDocs} documents verified.
+                        </div>`;
+                    }
+                }
+
+                const buttons = [
+                    { btn: approveBtn, status: 'approved', label: '✓ Approve Loan' },
+                    { btn: rejectBtn, status: 'rejected', label: '✕ Reject Loan' },
+                    { btn: reviewBtn, status: 'under_review', label: '👁️ Mark Under Review' },
+                    { btn: disburseBtn, status: 'disbursed', label: '💰 Mark as Disbursed' }
+                ];
+
+                buttons.forEach(item => {
+                    item.btn.style.display = 'inline-block';
+                    let isDisabled = false;
+
+                    // Disable if loan is already in this status or further
+                    if (loan.status === item.status || (loan.status === 'disbursed' && item.status !== 'disbursed') || (loan.status === 'rejected' && item.status !== 'rejected')) {
+                        isDisabled = true;
+                    }
+
+                    // Specific rules for approve/disburse/reject based on document verification
+                    if ((item.status === 'approved' || item.status === 'disbursed' || item.status === 'rejected') && !allVerified) {
+                        isDisabled = true;
+                    }
+
+                    if (isDisabled) {
+                        item.btn.innerHTML = `${item.label} ${loan.status === item.status ? '(Done)' : ''}`;
+                        item.btn.style.opacity = '0.6';
+                        item.btn.style.pointerEvents = 'none';
+                        item.btn.style.cursor = 'default';
+                        item.btn.disabled = true;
+                        item.btn.onclick = null;
+                    } else {
+                        item.btn.innerHTML = item.label;
+                        item.btn.style.opacity = '1';
+                        item.btn.style.pointerEvents = 'auto';
+                        item.btn.style.cursor = 'pointer';
+                        item.btn.disabled = false;
+                        item.btn.onclick = () => handleImmediateUpdate(item.status);
+                    }
+                });
+            }
+        }
+        window.updateApprovalActions = updateApprovalActions;
+
+        async function handleImmediateUpdate(status) {
+            console.log("handleImmediateUpdate triggered:", status);
+            
+            // For 'under_review', we skip checks and go immediate
+            if (status === 'under_review') {
+                return performStatusUpdate(status);
+            }
+
+            // For other statuses, we check verification first
+            showToast('Validating documents...', 'info');
+            try {
+                const res = await window.mockAPI.getLoanDocuments(window.loanId);
+                const docs = res.success ? res.data : [];
+                const verifiedCount = docs.filter(d => 
+                    d.isVerified === true || d.is_verified === true || d.status === 'verified'
+                ).length;
+                const allVerified = docs.length > 0 && verifiedCount === docs.length;
+
+                if (!allVerified) {
+                    console.log("Not all verified, showing modal for explanation");
+                    return showStatusModal(status);
+                }
+
+                // If verified, proceed immediately
+                return performStatusUpdate(status);
+            } catch (e) {
+                console.error("Immediate update pre-check failed:", e);
+                showStatusModal(status); // Fallback to modal on error
+            }
+        }
+
+        async function performStatusUpdate(status) {
+            if (!confirm(`Are you sure you want to change status to ${status.replace('_', ' ')}?`)) return;
+            
+            try {
+                showToast('Updating status...', 'info');
+                const result = await mockAPI.updateLoanStatus(window.loanId, status, 'Quick action from details page');
+                if (result.success) {
+                    showToast('Status updated successfully!', 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error("Status update failed:", error);
+                showToast('Update failed: ' + error.message, 'error');
+            }
+        }
+
+        async function showStatusModal(suggestedStatus) {
+            console.log("showStatusModal triggered for status:", suggestedStatus);
+            const modal = document.getElementById('statusModal');
+            if (!modal) {
+                console.error("CRITICAL: statusModal element NOT found in DOM!");
+                showToast("UI Error: Modal not found", "error");
+                return;
+            }
+            
+            // Set basic values
+            document.getElementById('newStatus').value = suggestedStatus;
+            document.getElementById('statusNotes').value = '';
+            
+            const warning = document.getElementById('modalVerificationWarning');
+            const confirmBtn = modal.querySelector('.btn-primary');
+            const modalTitle = document.getElementById('modalTitle');
+            
+            if (!confirmBtn) {
+                console.error("Confirm button not found inside modal");
+                return;
+            }
+
+            // Immediately show modal for user feedback
+            if (typeof openModal === 'function') {
+                openModal('statusModal');
+            } else {
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Reset UI state to "Loading/Checking"
+            warning.style.display = 'none';
+            confirmBtn.disabled = true;
+            confirmBtn.style.opacity = '0.5';
+            
+            const titles = { 
+                'approved': '✓ Approve Loan', 
+                'rejected': '✕ Reject Loan', 
+                'under_review': '👁️ Mark Under Review', 
+                'disbursed': '💰 Mark Disbursed' 
+            };
+            modalTitle.textContent = titles[suggestedStatus] || 'Update Loan Status';
+            
+            // Perform validation check for final decision statuses
+            if (['approved', 'rejected', 'disbursed'].includes(suggestedStatus)) {
+                confirmBtn.innerHTML = '<span class="loader-sm" style="display:inline-block; vertical-align:middle; width:16px; height:16px; margin-right:8px;"></span> Validating...';
+                
+                try {
+                    console.log("Checking documents for loan:", window.loanId);
+                    const docResult = await window.mockAPI.getLoanDocuments(window.loanId);
+                    const docs = docResult.success ? docResult.data : [];
+                    
+                    const verifiedCount = docs.filter(d => 
+                        d.isVerified === true || d.is_verified === true || d.status === 'verified'
+                    ).length;
+                    const allVerified = docs.length > 0 && verifiedCount === docs.length;
+                    
+                    console.log(`Validation result: ${verifiedCount}/${docs.length} verified. allVerified=${allVerified}`);
+
+                    if (!allVerified) {
+                        warning.style.display = 'block';
+                        confirmBtn.disabled = true;
+                        confirmBtn.style.opacity = '0.5';
+                        confirmBtn.innerHTML = 'Verification Required';
+                    } else {
+                        warning.style.display = 'none';
+                        confirmBtn.disabled = false;
+                        confirmBtn.style.opacity = '1';
+                        confirmBtn.innerHTML = 'Confirm Update';
+                    }
+                } catch (e) {
+                    console.error('Validation check failed:', e);
+                    confirmBtn.innerHTML = 'Error fetching documents';
+                    confirmBtn.disabled = true;
+                    showToast("Failed to validate documents. Please try again.", "error");
+                }
+            } else {
+                // For statuses that don't need doc verification (like under_review)
+                warning.style.display = 'none';
+                confirmBtn.disabled = false;
+                confirmBtn.style.opacity = '1';
+                confirmBtn.innerHTML = 'Confirm Update';
+            }
+        }
+        window.showStatusModal = showStatusModal;
+
+        async function confirmStatusUpdate() {
+            const newStatus = document.getElementById('newStatus').value;
+            const notes = document.getElementById('statusNotes').value;
+            try {
+                showToast('Updating...', 'info');
+                const result = await mockAPI.updateLoanStatus(window.loanId, newStatus, notes);
+                if (result.success) {
+                    showToast('Success!', 'success');
+                    if (typeof closeModal === 'function') {
+                        closeModal('statusModal');
+                    } else {
+                        document.getElementById('statusModal').style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error("Update failed:", error);
+                showToast('Error: ' + error.message, 'error');
+            }
+        }
+        window.confirmStatusUpdate = confirmStatusUpdate;
+
+        loadLoanDetails();
+    </script>
+</body>
+</html>

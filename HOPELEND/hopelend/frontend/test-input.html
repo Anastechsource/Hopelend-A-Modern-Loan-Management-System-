@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Test</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body style="padding: 40px;">
+    <h1>Input Field Test</h1>
+    <p>Try typing in these fields:</p>
+    
+    <div class="form-group">
+        <label for="test1" class="form-label">Test Input 1 (Basic)</label>
+        <input type="text" id="test1" class="form-input" placeholder="Type here...">
+    </div>
+
+    <div class="form-group">
+        <label for="test2" class="form-label">Test Input 2 (Email)</label>
+        <input type="email" id="test2" class="form-input" placeholder="email@example.com">
+    </div>
+
+    <div class="form-group">
+        <label for="test3" class="form-label">Test Input 3 (Password)</label>
+        <input type="password" id="test3" class="form-input" placeholder="password">
+    </div>
+
+    <button class="btn btn-primary" onclick="alert('Inputs work! Values: ' + document.getElementById('test1').value + ', ' + document.getElementById('test2').value)">
+        Test Submit
+    </button>
+
+    <script>
+        console.log('Test page loaded');
+        document.getElementById('test1').addEventListener('input', function(e) {
+            console.log('Input 1 value:', e.target.value);
+        });
+    </script>
+</body>
+</html>

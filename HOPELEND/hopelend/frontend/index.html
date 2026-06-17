@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Next Generation Loan Management System - Ultimate productivity and automation for loan management"
+    />
+    <title>HopeLend - Next Generation Loan Management System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/components.css" />
+
+    <style>
+      /* Landing Page Specific Styles */
+      .hero-section {
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e293b 50%,
+          #334155 100%
+        );
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+      }
+
+      .hero-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          radial-gradient(
+            circle at 20% 50%,
+            rgba(20, 184, 166, 0.15) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(45, 212, 191, 0.1) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-title {
+        font-size: 4rem;
+        font-weight: 800;
+        color: white;
+        margin-bottom: var(--space-6);
+        line-height: 1.1;
+      }
+
+      .hero-title .highlight {
+        background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        border: 2px solid var(--primary-500);
+        padding: 0 var(--space-3);
+        border-radius: var(--radius-md);
+        display: inline-block;
+      }
+
+      .hero-subtitle {
+        font-size: var(--text-xl);
+        color: var(--gray-300);
+        max-width: 600px;
+        margin-bottom: var(--space-8);
+        line-height: 1.8;
+      }
+
+      .hero-cta {
+        display: flex;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+      }
+
+      .hero-image {
+        position: relative;
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .mockup-container {
+        position: relative;
+        max-width: 700px;
+      }
+
+      .mockup-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: var(--radius-2xl);
+        padding: var(--space-6);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+      }
+
+      .mockup-header {
+        display: flex;
+        gap: var(--space-2);
+        margin-bottom: var(--space-4);
+      }
+
+      .mockup-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .mockup-dot.red {
+        background: #ef4444;
+      }
+      .mockup-dot.yellow {
+        background: #f59e0b;
+      }
+      .mockup-dot.green {
+        background: #10b981;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-8);
+        margin-top: var(--space-16);
+      }
+
+      .feature-card {
+        background: white;
+        padding: var(--space-8);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        transition: all var(--transition-base);
+        border-top: 4px solid var(--primary-500);
+      }
+
+      .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-2xl);
+      }
+
+      .feature-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(
+          135deg,
+          var(--primary-500),
+          var(--primary-600)
+        );
+        border-radius: var(--radius-xl);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-3xl);
+        margin-bottom: var(--space-4);
+      }
+
+      .feature-title {
+        font-size: var(--text-xl);
+        font-weight: 700;
+        margin-bottom: var(--space-3);
+        color: var(--text-primary);
+      }
+
+      .feature-description {
+        color: var(--text-secondary);
+        line-height: 1.7;
+      }
+
+      .stats-section {
+        background: var(--primary-600);
+        padding: var(--space-16) 0;
+        margin-top: var(--space-20);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-8);
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: var(--text-5xl);
+        font-weight: 800;
+        color: white;
+        margin-bottom: var(--space-2);
+      }
+
+      .stat-label {
+        font-size: var(--text-lg);
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      @media (max-width: 768px) {
+        .hero-title {
+          font-size: 2.5rem;
+        }
+
+        .hero-section {
+          padding: var(--space-8) 0;
+        }
+
+        .hero-cta {
+          flex-direction: column;
+        }
+
+        .mockup-container {
+          margin-top: var(--space-12);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav
+      class="navbar"
+      style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px)"
+    >
+      <div class="container navbar-container">
+        <a href="index.html" class="navbar-brand" style="color: white">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#gradient)" />
+            <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white" />
+            <defs>
+              <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0%" stop-color="#14b8a6" />
+                <stop offset="100%" stop-color="#0f766e" />
+              </linearGradient>
+            </defs>
+          </svg>
+          HopeLend
+        </a>
+        <ul class="navbar-menu">
+          <li>
+            <a
+              href="#features"
+              class="navbar-link"
+              style="color: rgba(255, 255, 255, 0.8)"
+              >Features</a
+            >
+          </li>
+          <li>
+            <a
+              href="#about"
+              class="navbar-link"
+              style="color: rgba(255, 255, 255, 0.8)"
+              >About</a
+            >
+          </li>
+          <li>
+            <a
+              href="pages/auth/login.html"
+              class="btn btn-outline"
+              style="border-color: white; color: white"
+              >Sign In</a
+            >
+          </li>
+          <li>
+            <a href="pages/auth/register.html" class="btn btn-primary"
+              >Sign Up</a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container">
+        <div
+          class="grid grid-cols-2"
+          style="gap: var(--space-12); align-items: center"
+        >
+          <div class="hero-content animate-fade-in">
+            <h1 class="hero-title">
+              The <span class="highlight">Next Generation</span>
+              <span class="highlight">LMS</span><br />
+              for Loan Management!
+            </h1>
+            <p class="hero-subtitle">
+              Ultimate productivity and automation for managing loans,
+              applications, payments, and customer communication with HopeLend.
+            </p>
+            <p
+              class="hero-subtitle"
+              style="font-size: var(--text-base); margin-bottom: var(--space-6)"
+            >
+              Push a button to see the magic!
+            </p>
+            <div class="hero-cta">
+              <a href="pages/auth/register.html" class="btn btn-primary btn-lg">
+                TRY IT!
+              </a>
+              <a
+                href="#features"
+                class="btn btn-outline btn-lg"
+                style="border-color: white; color: white"
+              >
+                Learn More
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-image animate-slide-in">
+            <div class="mockup-container">
+              <div class="mockup-card">
+                <div class="mockup-header">
+                  <div class="mockup-dot red"></div>
+                  <div class="mockup-dot yellow"></div>
+                  <div class="mockup-dot green"></div>
+                </div>
+
+                <!-- Mini Dashboard Preview -->
+                <div
+                  style="
+                    background: linear-gradient(
+                      135deg,
+                      #0f766e 0%,
+                      #14b8a6 100%
+                    );
+                    padding: var(--space-6);
+                    border-radius: var(--radius-lg);
+                    color: white;
+                    margin-bottom: var(--space-4);
+                  "
+                >
+                  <h3
+                    style="
+                      font-size: var(--text-lg);
+                      margin-bottom: var(--space-4);
+                      color: white;
+                    "
+                  >
+                    📊 Lead Management
+                  </h3>
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: repeat(2, 1fr);
+                      gap: var(--space-3);
+                    "
+                  >
+                    <div
+                      style="
+                        background: rgba(255, 255, 255, 0.2);
+                        padding: var(--space-3);
+                        border-radius: var(--radius-md);
+                        backdrop-filter: blur(10px);
+                      "
+                    >
+                      <div style="font-size: var(--text-xs); opacity: 0.9">
+                        Total Loans
+                      </div>
+                      <div style="font-size: var(--text-2xl); font-weight: 700">
+                        1,247
+                      </div>
+                    </div>
+                    <div
+                      style="
+                        background: rgba(255, 255, 255, 0.2);
+                        padding: var(--space-3);
+                        border-radius: var(--radius-md);
+                        backdrop-filter: blur(10px);
+                      "
+                    >
+                      <div style="font-size: var(--text-xs); opacity: 0.9">
+                        Approved
+                      </div>
+                      <div style="font-size: var(--text-2xl); font-weight: 700">
+                        892
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Contact List Preview -->
+                <div>
+                  <h4
+                    style="
+                      font-size: var(--text-sm);
+                      font-weight: 600;
+                      margin-bottom: var(--space-3);
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Recent Applications
+                  </h4>
+                  <div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      gap: var(--space-2);
+                    "
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-3);
+                        padding: var(--space-2);
+                        background: var(--gray-50);
+                        border-radius: var(--radius-md);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 50%;
+                          background: linear-gradient(135deg, #14b8a6, #0f766e);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: white;
+                          font-weight: 600;
+                          font-size: var(--text-sm);
+                        "
+                      >
+                        JD
+                      </div>
+                      <div style="flex: 1">
+                        <div
+                          style="font-size: var(--text-sm); font-weight: 600"
+                        >
+                          James Robertson
+                        </div>
+                        <div
+                          style="
+                            font-size: var(--text-xs);
+                            color: var(--text-secondary);
+                          "
+                        >
+                          ₹50,000 • Home Loan
+                        </div>
+                      </div>
+                      <span class="badge badge-approved">Approved</span>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-3);
+                        padding: var(--space-2);
+                        background: var(--gray-50);
+                        border-radius: var(--radius-md);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 50%;
+                          background: linear-gradient(135deg, #f59e0b, #d97706);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: white;
+                          font-weight: 600;
+                          font-size: var(--text-sm);
+                        "
+                      >
+                        ED
+                      </div>
+                      <div style="flex: 1">
+                        <div
+                          style="font-size: var(--text-sm); font-weight: 600"
+                        >
+                          Emma Deschanel
+                        </div>
+                        <div
+                          style="
+                            font-size: var(--text-xs);
+                            color: var(--text-secondary);
+                          "
+                        >
+                          ₹25,000 • Personal
+                        </div>
+                      </div>
+                      <span class="badge badge-pending">Pending</span>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: var(--space-3);
+                        padding: var(--space-2);
+                        background: var(--gray-50);
+                        border-radius: var(--radius-md);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 50%;
+                          background: linear-gradient(135deg, #3b82f6, #2563eb);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: white;
+                          font-weight: 600;
+                          font-size: var(--text-sm);
+                        "
+                      >
+                        TE
+                      </div>
+                      <div style="flex: 1">
+                        <div
+                          style="font-size: var(--text-sm); font-weight: 600"
+                        >
+                          Thomas Edison
+                        </div>
+                        <div
+                          style="
+                            font-size: var(--text-xs);
+                            color: var(--text-secondary);
+                          "
+                        >
+                          ₹100,000 • Business
+                        </div>
+                      </div>
+                      <span class="badge badge-under-review">Review</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section
+      id="features"
+      style="padding: var(--space-20) 0; background: var(--bg-secondary)"
+    >
+      <div class="container">
+        <div class="text-center" style="margin-bottom: var(--space-12)">
+          <h2
+            style="
+              font-size: var(--text-4xl);
+              font-weight: 800;
+              margin-bottom: var(--space-4);
+            "
+          >
+            Powerful Features for Modern Lending
+          </h2>
+          <p
+            style="
+              font-size: var(--text-xl);
+              color: var(--text-secondary);
+              max-width: 700px;
+              margin: 0 auto;
+            "
+          >
+            Everything you need to manage loans efficiently and scale your
+            lending operations
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🚀</div>
+            <h3 class="feature-title">Automated Workflows</h3>
+            <p class="feature-description">
+              Streamline loan approvals with intelligent automation and
+              customizable approval workflows
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">Real-time Analytics</h3>
+            <p class="feature-description">
+              Track performance metrics, loan portfolios, and generate
+              comprehensive reports instantly
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3 class="feature-title">Bank-grade Security</h3>
+            <p class="feature-description">
+              Enterprise-level security with encryption, audit trails, and
+              compliance management
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3 class="feature-title">Payment Tracking</h3>
+            <p class="feature-description">
+              Automated payment schedules, amortization calculations, and
+              payment history tracking
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3 class="feature-title">Document Management</h3>
+            <p class="feature-description">
+              Secure document upload, verification, and storage with version
+              control
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3 class="feature-title">Multi-role Access</h3>
+            <p class="feature-description">
+              Role-based permissions for admins, loan officers, and customers
+              with custom access levels
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3 class="feature-title">SMS Notifications</h3>
+            <p class="feature-description">
+              Keep customers informed with automated SMS alerts for application
+              status, payment reminders, and updates
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">⭐</div>
+            <h3 class="feature-title">Credit Scoring</h3>
+            <p class="feature-description">
+              Integrated credit assessment tools with automated risk analysis
+              and intelligent loan recommendations
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3 class="feature-title">Portfolio Management</h3>
+            <p class="feature-description">
+              Comprehensive loan portfolio tracking with performance metrics,
+              risk assessment, and growth analytics
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3 class="feature-title">Smart Reminders</h3>
+            <p class="feature-description">
+              Automated payment reminders, deadline alerts, and follow-up
+              notifications to reduce defaults
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🌐</div>
+            <h3 class="feature-title">Multi-currency Support</h3>
+            <p class="feature-description">
+              Process loans in multiple currencies with real-time exchange
+              rates and international payment support
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📧</div>
+            <h3 class="feature-title">Email Integration</h3>
+            <p class="feature-description">
+              Automated email campaigns, application confirmations, and
+              professional communication templates
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-grid">
+          <div>
+            <div class="stat-number">10K+</div>
+            <div class="stat-label">Loans Processed</div>
+          </div>
+          <div>
+            <div class="stat-number">₹500M+</div>
+            <div class="stat-label">Total Disbursed</div>
+          </div>
+          <div>
+            <div class="stat-number">95%</div>
+            <div class="stat-label">Approval Rate</div>
+          </div>
+          <div>
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Support Available</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section style="padding: var(--space-20) 0; background: white">
+      <div class="container text-center">
+        <h2
+          style="
+            font-size: var(--text-4xl);
+            font-weight: 800;
+            margin-bottom: var(--space-6);
+          "
+        >
+          Ready to Transform Your Loan Management?
+        </h2>
+        <p
+          style="
+            font-size: var(--text-xl);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-8);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+          "
+        >
+          Join thousands of lenders who trust HopeLend for their loan management
+          needs
+        </p>
+        <div
+          style="
+            display: flex;
+            gap: var(--space-4);
+            justify-content: center;
+            flex-wrap: wrap;
+          "
+        >
+          <a href="pages/auth/register.html" class="btn btn-primary btn-lg"
+            >Get Started Free</a
+          >
+          <a href="#features" class="btn btn-outline btn-lg">Schedule Demo</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer
+      style="
+        background: var(--bg-dark);
+        color: white;
+        padding: var(--space-12) 0;
+      "
+    >
+      <div class="container">
+        <div
+          class="grid grid-cols-4"
+          style="gap: var(--space-8); margin-bottom: var(--space-8)"
+        >
+          <div>
+            <h4 style="color: white; margin-bottom: var(--space-4)">HopeLend</h4>
+            <p
+              style="color: rgba(255, 255, 255, 0.7); font-size: var(--text-sm)"
+            >
+              Next generation loan management system for modern lenders
+            </p>
+          </div>
+          <div>
+            <h5
+              style="
+                color: white;
+                margin-bottom: var(--space-4);
+                font-size: var(--text-base);
+              "
+            >
+              Product
+            </h5>
+            <ul style="list-style: none">
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Features</a
+                >
+              </li>
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Pricing</a
+                >
+              </li>
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Security</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h5
+              style="
+                color: white;
+                margin-bottom: var(--space-4);
+                font-size: var(--text-base);
+              "
+            >
+              Company
+            </h5>
+            <ul style="list-style: none">
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >About</a
+                >
+              </li>
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Contact</a
+                >
+              </li>
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Careers</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h5
+              style="
+                color: white;
+                margin-bottom: var(--space-4);
+                font-size: var(--text-base);
+              "
+            >
+              Legal
+            </h5>
+            <ul style="list-style: none">
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Privacy</a
+                >
+              </li>
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Terms</a
+                >
+              </li>
+              <li style="margin-bottom: var(--space-2)">
+                <a
+                  href="#"
+                  style="
+                    color: rgba(255, 255, 255, 0.7);
+                    font-size: var(--text-sm);
+                  "
+                  >Compliance</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div
+          style="
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: var(--space-6);
+            text-align: center;
+          "
+        >
+          <p style="color: rgba(255, 255, 255, 0.6); font-size: var(--text-sm)">
+            © 2026 HopeLend. All rights reserved. Built for FYP Project.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

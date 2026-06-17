@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Session - HopeLend</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .section {
+            background: #252526;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #14b8a6;
+        }
+        h1 { color: #14b8a6; }
+        h2 { color: #2dd4bf; margin-top: 0; }
+        pre {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .btn {
+            background: #14b8a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover { background: #0f766e; }
+        .error { color: #ef4444; }
+        .success { color: #10b981; }
+    </style>
+</head>
+<body>
+    <h1>🔍 HopeLend Session Debugger</h1>
+    
+    <div class="section">
+        <h2>Current Session Data</h2>
+        <pre id="sessionData">Loading...</pre>
+    </div>
+
+    <div class="section">
+        <h2>Authentication Status</h2>
+        <pre id="authStatus">Loading...</pre>
+    </div>
+
+    <div class="section">
+        <h2>All LocalStorage Keys</h2>
+        <pre id="allStorage">Loading...</pre>
+    </div>
+
+    <div class="section">
+        <h2>Actions</h2>
+        <button class="btn" onclick="clearSession()">Clear Session</button>
+        <button class="btn" onclick="location.reload()">Refresh</button>
+        <button class="btn" onclick="window.location.href='pages/auth/login.html'">Go to Login</button>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function displaySessionInfo() {
+            // Get session data
+            const session = storage.get('session');
+            const sessionEl = document.getElementById('sessionData');
+            
+            if (session) {
+                sessionEl.innerHTML = JSON.stringify(session, null, 2);
+                sessionEl.className = 'success';
+            } else {
+                sessionEl.innerHTML = 'No session found';
+                sessionEl.className = 'error';
+            }
+
+            // Check auth status
+            const authStatusEl = document.getElementById('authStatus');
+            const isAuth = isAuthenticated();
+            const currentUser = getCurrentUser();
+            
+            authStatusEl.innerHTML = `
+Authenticated: ${isAuth}
+Current User: ${currentUser ? JSON.stringify(currentUser, null, 2) : 'None'}
+Has Admin Role: ${hasRole('admin')}
+Has Loan Officer Role: ${hasRole('loan_officer')}
+Has Customer Role: ${hasRole('customer')}
+            `.trim();
+
+            // All storage
+            const allStorageEl = document.getElementById('allStorage');
+            const allKeys = Object.keys(localStorage);
+            allStorageEl.innerHTML = allKeys.length > 0 
+                ? allKeys.map(key => `${key}: ${localStorage.getItem(key)}`).join('\n')
+                : 'No localStorage data';
+        }
+
+        function clearSession() {
+            if (confirm('Are you sure you want to clear the session?')) {
+                storage.remove('session');
+                alert('Session cleared!');
+                location.reload();
+            }
+        }
+
+        displaySessionInfo();
+    </script>
+</body>
+</html>

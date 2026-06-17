@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Loans - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+
+        .content-area {
+            padding: var(--space-8);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .filters-bar {
+            background: white;
+            padding: var(--space-6);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-6);
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .loans-grid {
+            display: grid;
+            gap: var(--space-6);
+        }
+
+        .loan-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+            border-left: 4px solid var(--primary-500);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loan-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(20, 184, 166, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .loan-card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-4px);
+        }
+
+        .loan-card.status-approved {
+            border-left-color: var(--success);
+        }
+
+        .loan-card.status-pending {
+            border-left-color: var(--warning);
+        }
+
+        .loan-card.status-rejected {
+            border-left-color: var(--error);
+        }
+
+        .loan-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: var(--space-4);
+        }
+
+        .loan-type-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+            margin-bottom: var(--space-3);
+        }
+
+        .loan-card-body {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+
+        .loan-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .loan-info-label {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: var(--space-1);
+        }
+
+        .loan-info-value {
+            font-size: var(--text-lg);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .loan-card-footer {
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-16) var(--space-8);
+            background: white;
+            border-radius: var(--radius-xl);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-4);
+            }
+
+            .filters-bar {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="../dashboard/customer.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="apply.html" class="sidebar-link">
+                        <span>📝</span>
+                        <span>Apply for Loan</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="list.html" class="sidebar-link active">
+                        <span>📋</span>
+                        <span>My Loans</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../payments/index.html" class="sidebar-link">
+                        <span>💳</span>
+                        <span>Payments</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../documents/index.html" class="sidebar-link">
+                        <span>📄</span>
+                        <span>Documents</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../profile/index.html" class="sidebar-link">
+                        <span>👤</span>
+                        <span>Profile</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display: none;" id="menuToggle">
+                        ☰
+                    </button>
+                    <h2 style="margin: 0; font-size: var(--text-xl);">My Loans</h2>
+                </div>
+
+                <div class="user-menu">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Loading...</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);">Customer</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">JC</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div>
+                        <h1 style="font-size: var(--text-3xl); font-weight: 700; margin-bottom: var(--space-2);">
+                            My Loan Applications
+                        </h1>
+                        <p style="color: var(--text-secondary);">
+                            Track and manage all your loan applications
+                        </p>
+                    </div>
+                    <a href="apply.html" class="btn btn-primary">
+                        📝 Apply for New Loan
+                    </a>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label for="statusFilter" style="font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-2); display: block;">
+                            Status
+                        </label>
+                        <select id="statusFilter" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="under_review">Under Review</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="disbursed">Disbursed</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="typeFilter" style="font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-2); display: block;">
+                            Loan Type
+                        </label>
+                        <select id="typeFilter" class="form-control">
+                            <option value="">All Types</option>
+                            <option value="Personal Loan">Personal Loan</option>
+                            <option value="Home Loan">Home Loan</option>
+                            <option value="Auto Loan">Auto Loan</option>
+                            <option value="Business Loan">Business Loan</option>
+                            <option value="Education Loan">Education Loan</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="sortBy" style="font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-2); display: block;">
+                            Sort By
+                        </label>
+                        <select id="sortBy" class="form-control">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="amount-desc">Highest Amount</option>
+                            <option value="amount-asc">Lowest Amount</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Loans List -->
+                <div class="loans-grid" id="loansContainer">
+                    <div style="text-align: center; padding: var(--space-8);">
+                        <div class="loader"></div>
+                        <p style="margin-top: var(--space-4); color: var(--text-secondary);">Loading your loans...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script>
+        // Check authentication
+        if (!auth.isAuthenticated()) {
+            window.location.href = '../../pages/auth/login.html';
+        }
+
+        // Get current user for role check
+        const user = auth.getCurrentUser();
+        
+        // Update user info in UI
+        document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('userAvatar').textContent = user.firstName[0] + user.lastName[0];
+
+        // Update sidebar based on role
+        if (user.role === 'admin') {
+             // Admin Sidebar
+             document.querySelector('.sidebar-menu').innerHTML = `
+                <li class="sidebar-item">
+                    <a href="../dashboard/admin.html" class="sidebar-link">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="list.html" class="sidebar-link active">
+                        <span>📋</span>
+                        <span>All Loans</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../dashboard/users.html" class="sidebar-link">
+                        <span>👥</span>
+                        <span>Users</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../reports/index.html" class="sidebar-link">
+                        <span>📈</span>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                 <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+             `;
+             
+             document.querySelector('.page-header h1').textContent = 'All Loan Applications';
+             document.querySelector('.page-header p').textContent = 'Manage all customer applications';
+        }
+
+        let allLoans = [];
+
+        // Load loans
+        async function loadLoans() {
+            try {
+                // If admin, fetch all. If customer, API currently returns all (needs filter update in future)
+                // For now, we fetch all and filter client side if needed, or API handles it.
+                // Our updated api.js getLoans supports filters.
+                
+                const filters = user.role === 'customer' ? { userId: user.id } : {};
+                const result = await api.getLoans(filters);
+                
+                if (result.success) {
+                    allLoans = result.data;
+                    displayLoans(allLoans);
+                } else {
+                    document.getElementById('loansContainer').innerHTML = `
+                        <div style="text-align: center; color: var(--error); padding: var(--space-8);">
+                            <p>Failed to load loans. ${result.message || ''}</p>
+                            <button class="btn btn-outline btn-sm" onclick="loadLoans()" style="margin-top: var(--space-4);">Try Again</button>
+                        </div>
+                    `;
+                    showToast('Failed to load loans', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading loans:', error);
+                document.getElementById('loansContainer').innerHTML = `
+                    <div style="text-align: center; color: var(--error); padding: var(--space-8);">
+                        <p>Error loading loans. Please try again later.</p>
+                        <button class="btn btn-outline btn-sm" onclick="loadLoans()" style="margin-top: var(--space-4);">Try Again</button>
+                    </div>
+                `;
+                showToast('Error loading loans', 'error');
+            }
+        }
+
+        // Get loan icon
+        function getLoanIcon(loanType) {
+            const icons = {
+                'Personal Loan': '💰',
+                'Home Loan': '🏠',
+                'Auto Loan': '🚗',
+                'Business Loan': '💼',
+                'Education Loan': '🎓'
+            };
+            return icons[loanType] || '📋';
+        }
+
+        // Display loans
+        function displayLoans(loans) {
+            const container = document.getElementById('loansContainer');
+            
+            if (loans.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3 style="margin-bottom: var(--space-2);">No Loan Applications Found</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: var(--space-6);">
+                             Try adjusting your filters to see more results
+                        </p>
+                         ${user.role === 'customer' ? '<a href="apply.html" class="btn btn-primary">Apply for Loan</a>' : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = loans.map(loan => `
+                <div class="loan-card status-${loan.status.replace('_', '-')}">
+                    <div class="loan-type-icon">${getLoanIcon(loan.loanType)}</div>
+                    
+                    <div class="loan-card-header">
+                        <div>
+                            <h3 style="font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-2);">
+                                ${loan.loanType}
+                            </h3>
+                            <p style="font-size: var(--text-sm); color: var(--text-secondary);">
+                                Application #${loan.id} • ${loan.customerName ? loan.customerName + ' • ' : ''} ${formatDate(loan.createdAt)}
+                            </p>
+                        </div>
+                        <span class="badge badge-${loan.status.replace('_', '-')}">${loan.status.replace('_', ' ')}</span>
+                    </div>
+                    
+                    <div class="loan-card-body">
+                        <div class="loan-info-item">
+                            <div class="loan-info-label">Loan Amount</div>
+                            <div class="loan-info-value">${formatCurrency(loan.amount)}</div>
+                        </div>
+                         
+                        <div class="loan-info-item">
+                            <div class="loan-info-label">Term</div>
+                            <div class="loan-info-value">${loan.termMonths} months</div>
+                        </div>
+                    </div>
+                    
+                    <div class="loan-card-footer">
+                        <a href="details.html?id=${loan.id}" class="btn btn-outline btn-sm">View Details</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter and sort loans
+        function filterAndSortLoans() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            let filtered = allLoans.filter(loan => {
+                const statusMatch = !statusFilter || loan.status === statusFilter;
+                const typeMatch = !typeFilter || loan.loanType === typeFilter;
+                return statusMatch && typeMatch;
+            });
+
+            // Sort
+            filtered.sort((a, b) => {
+                switch(sortBy) {
+                    case 'date-desc':
+                        return new Date(b.createdAt) - new Date(a.createdAt);
+                    case 'date-asc':
+                        return new Date(a.createdAt) - new Date(b.createdAt);
+                    case 'amount-desc':
+                        return b.amount - a.amount;
+                    case 'amount-asc':
+                        return a.amount - b.amount;
+                    default:
+                        return 0;
+                }
+            });
+
+            displayLoans(filtered);
+        }
+
+        // Add event listeners
+        document.getElementById('statusFilter').addEventListener('change', filterAndSortLoans);
+        document.getElementById('typeFilter').addEventListener('change', filterAndSortLoans);
+        document.getElementById('sortBy').addEventListener('change', filterAndSortLoans);
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show mobile menu button on small screens
+        window.addEventListener('resize', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'block';
+            } else {
+                menuToggle.style.display = 'none';
+            }
+        });
+
+        // Initial check
+        if (window.innerWidth <= 768) {
+            document.getElementById('menuToggle').style.display = 'block';
+        }
+
+        // Load loans on page load
+        loadLoans();
+    </script>
+</body>
+</html>

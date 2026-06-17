@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: var(--space-8);
+        }
+
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-8);
+        }
+
+        .filters {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .empty-notifications {
+            text-align: center;
+            padding: var(--space-20);
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: var(--space-4);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a href="customer.html" class="sidebar-link"><span>📊</span><span>Dashboard</span></a></li>
+                <li class="sidebar-item"><a href="../loans/apply.html" class="sidebar-link"><span>📝</span><span>Apply for Loan</span></a></li>
+                <li class="sidebar-item"><a href="../loans/list.html" class="sidebar-link"><span>📋</span><span>My Loans</span></a></li>
+                <li class="sidebar-item"><a href="../payments/index.html" class="sidebar-link"><span>💳</span><span>Payments</span></a></li>
+                <li class="sidebar-item"><a href="../documents/index.html" class="sidebar-link"><span>📄</span><span>Documents</span></a></li>
+                <li class="sidebar-item"><a href="../profile/index.html" class="sidebar-link"><span>👤</span><span>Profile</span></a></li>
+                <li class="sidebar-item"><a href="notifications.html" class="sidebar-link active"><span>🔔</span><span>Notifications</span></a></li>
+                <li class="sidebar-item"><a href="#" class="sidebar-link" onclick="auth.logout(); return false;"><span>🚪</span><span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="notifications-header">
+                <div>
+                    <h1 class="page-title">Notifications</h1>
+                    <p style="color: var(--text-secondary);">Manage and view your alerts and updates</p>
+                </div>
+                <div class="filters">
+                    <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark all as read</button>
+                </div>
+            </div>
+
+            <div id="notificationsContainer" class="notifications-container">
+                <div style="text-align: center; padding: var(--space-12);">
+                    <div class="loader" style="margin: 0 auto;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/notification-api.js?v=1.1"></script>
+    <script>
+        auth.protectRoute();
+        const user = auth.getCurrentUser();
+
+        async function loadNotifications() {
+            const container = document.getElementById('notificationsContainer');
+            const result = await notificationAPI.getNotifications({ userId: user.id });
+
+            if (result.success) {
+                const notifications = result.data;
+                if (notifications.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-notifications">
+                            <div style="font-size: 4rem; opacity: 0.2;">🔔</div>
+                            <h3>No notifications yet</h3>
+                            <p style="color: var(--text-secondary);">We'll notify you here when there's an update to your loans.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = notifications.map(n => `
+                    <div class="notif-card ${n.isRead ? '' : 'unread'} ${n.type}" id="notif-${n.id}" 
+                         onclick="markRead(${n.id})">
+                        <div class="notification-icon ${n.type}">
+                            ${getIcon(n.type)}
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <h4 style="margin: 0; font-size: var(--text-lg);">${n.title}</h4>
+                                <span style="font-size: var(--text-xs); color: var(--text-secondary);">${formatTime(n.createdAt)}</span>
+                            </div>
+                            <p style="margin: var(--space-2) 0 0; color: var(--text-secondary);">${n.message}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                console.error("Failed to load notifications:", result.message);
+                container.innerHTML = `
+                    <div class="empty-notifications" style="border-top: 4px solid var(--error);">
+                        <div style="font-size: 3rem;">❌</div>
+                        <h3>Connection Error</h3>
+                        <p style="color: var(--text-secondary);">${result.message || 'Unable to connect to the notification server.'}</p>
+                        <button class="btn btn-outline btn-sm" onclick="loadNotifications()" style="margin-top: var(--space-4);">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function getIcon(type) {
+            switch(type) {
+                case 'success': return '✅';
+                case 'warning': return '⚠️';
+                case 'danger': return '🚨';
+                default: return 'ℹ️';
+            }
+        }
+
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString();
+        }
+
+        async function markRead(id) {
+            const card = document.getElementById(`notif-${id}`);
+            if (card && card.classList.contains('unread')) {
+                const result = await notificationAPI.markAsRead(id);
+                if (result.success) {
+                    card.classList.remove('unread');
+                }
+            }
+        }
+
+        async function markAllRead() {
+            const result = await notificationAPI.markAllAsRead(user.id);
+            if (result.success) {
+                document.querySelectorAll('.notif-card.unread').forEach(el => el.classList.remove('unread'));
+            }
+        }
+
+        loadNotifications();
+    </script>
+</body>
+</html>

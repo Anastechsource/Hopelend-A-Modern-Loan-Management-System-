@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(20, 184, 166, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(45, 212, 191, 0.1) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .auth-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-8);
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-right {
+            flex: 1;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-8);
+            overflow-y: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-brand {
+            position: absolute;
+            top: var(--space-8);
+            left: var(--space-8);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            font-size: var(--text-xl);
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .auth-content {
+            max-width: 500px;
+            color: white;
+        }
+
+        .auth-form-container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-title {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+            color: var(--text-primary);
+        }
+
+        .auth-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+        }
+
+        @media (max-width: 968px) {
+            .auth-left {
+                display: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-left">
+            <a href="../../index.html" class="auth-brand">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                            <stop offset="0%" stop-color="#14b8a6"/>
+                            <stop offset="100%" stop-color="#0f766e"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                HopeLend
+            </a>
+
+            <div class="auth-content animate-fade-in">
+                <h1 style="font-size: var(--text-5xl); font-weight: 800; margin-bottom: var(--space-6);">
+                    Join HopeLend Today
+                </h1>
+                <p style="font-size: var(--text-xl); color: rgba(255,255,255,0.9); line-height: 1.8; margin-bottom: var(--space-8);">
+                    Create your account and start managing your loan applications with the most advanced loan management system.
+                </p>
+                
+                <div style="background: rgba(20, 184, 166, 0.1); border-left: 4px solid var(--primary-500); padding: var(--space-6); border-radius: var(--radius-lg);">
+                    <h3 style="font-weight: 600; margin-bottom: var(--space-4); color: white;">What you'll get:</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+                            <span style="color: var(--primary-400); font-size: var(--text-xl);">✓</span>
+                            <span>Instant loan application submission</span>
+                        </li>
+                        <li style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+                            <span style="color: var(--primary-400); font-size: var(--text-xl);">✓</span>
+                            <span>Real-time application tracking</span>
+                        </li>
+                        <li style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
+                            <span style="color: var(--primary-400); font-size: var(--text-xl);">✓</span>
+                            <span>Secure document management</span>
+                        </li>
+                        <li style="display: flex; align-items: center; gap: var(--space-3);">
+                            <span style="color: var(--primary-400); font-size: var(--text-xl);">✓</span>
+                            <span>Payment history and schedules</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Registration Form -->
+        <div class="auth-right">
+            <div class="auth-form-container animate-slide-in">
+                <h2 class="auth-title">Create Account</h2>
+                <p class="auth-subtitle">Fill in your details to get started</p>
+
+                <!-- Registration Form -->
+                <form id="registerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input 
+                                type="text" 
+                                id="firstName" 
+                                name="firstName" 
+                                class="form-input" 
+                                placeholder="John"
+                                required
+                            >
+                            <span class="form-error" id="firstNameError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input 
+                                type="text" 
+                                id="lastName" 
+                                name="lastName" 
+                                class="form-input" 
+                                placeholder="Doe"
+                                required
+                            >
+                            <span class="form-error" id="lastNameError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="you@example.com"
+                            required
+                        >
+                        <span class="form-error" id="emailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone Number (Optional)</label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            class="form-input" 
+                            placeholder="+1 (555) 000-0000"
+                        >
+                        <span class="form-error" id="phoneError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Create a strong password"
+                            required
+                        >
+                        <div id="passwordStrength"></div>
+                        <span class="form-error" id="passwordError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            name="confirmPassword" 
+                            class="form-input" 
+                            placeholder="Re-enter your password"
+                            required
+                        >
+                        <span class="form-error" id="confirmPasswordError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input type="checkbox" id="terms" name="terms" required>
+                            <label for="terms">
+                                I agree to the <a href="#" style="color: var(--primary-600);">Terms of Service</a> 
+                                and <a href="#" style="color: var(--primary-600);">Privacy Policy</a>
+                            </label>
+                        </div>
+                        <span class="form-error" id="termsError"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: var(--space-4);">
+                        Create Account
+                    </button>
+
+                    <p class="text-center" style="font-size: var(--text-sm); color: var(--text-secondary);">
+                        Already have an account? 
+                        <a href="login.html" style="color: var(--primary-600); font-weight: 600;">Sign in</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/validation.js"></script>
+    <script>
+        // Setup password strength indicator
+        setupPasswordStrength('password', 'passwordStrength');
+
+        // Form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                password: document.getElementById('password').value,
+                confirmPassword: document.getElementById('confirmPassword').value,
+                terms: document.getElementById('terms').checked
+            };
+
+            // Clear previous errors
+            clearErrors();
+
+            // Validate
+            let hasError = false;
+
+            if (!validateRequired(formData.firstName)) {
+                showError('firstNameError', 'First name is required');
+                hasError = true;
+            }
+
+            if (!validateRequired(formData.lastName)) {
+                showError('lastNameError', 'Last name is required');
+                hasError = true;
+            }
+
+            if (!validateEmail(formData.email)) {
+                showError('emailError', 'Please enter a valid email address');
+                hasError = true;
+            }
+
+            if (formData.phone && !validatePhone(formData.phone)) {
+                showError('phoneError', 'Please enter a valid phone number');
+                hasError = true;
+            }
+
+            if (!validatePassword(formData.password)) {
+                showError('passwordError', 'Password must be at least 6 characters');
+                hasError = true;
+            }
+
+            if (formData.password !== formData.confirmPassword) {
+                showError('confirmPasswordError', 'Passwords do not match');
+                hasError = true;
+            }
+
+            if (!formData.terms) {
+                showError('termsError', 'You must agree to the terms');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Attempt registration
+            const result = await auth.register(formData);
+            
+            if (result.success) {
+                showToast('Account created successfully! Redirecting...', 'success');
+                
+                // Redirect to customer dashboard
+                setTimeout(() => {
+                    window.location.href = '../dashboard/customer.html';
+                }, 1500);
+            } else {
+                showError('emailError', result.message || 'Registration failed');
+            }
+        });
+
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.form-error');
+            errorElements.forEach(el => el.textContent = '');
+            
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.classList.remove('error');
+                input.classList.remove('success');
+            });
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            const inputId = elementId.replace('Error', '');
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.classList.add('error');
+            }
+        }
+    </script>
+</body>
+</html>

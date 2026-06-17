@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HopeLend</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <style>
+        body {
+            background: var(--bg-secondary);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            transition: margin-left var(--transition-base);
+        }
+
+        .top-bar {
+            background: white;
+            padding: var(--space-4) var(--space-6);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: var(--z-sticky);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .content-area {
+            padding: var(--space-8);
+        }
+
+        .page-header {
+            margin-bottom: var(--space-8);
+        }
+
+        .page-title {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-md);
+        }
+
+        .chart-card h3 {
+            margin-bottom: var(--space-4);
+            font-size: var(--text-lg);
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="../../index.html" class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                        <path d="M16 8L22 12V20L16 24L10 20V12L16 8Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#14b8a6"/>
+                                <stop offset="100%" stop-color="#0f766e"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    HopeLend
+                </a>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item">
+                    <a href="admin.html" class="sidebar-link active">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../loans/list.html" class="sidebar-link">
+                        <span>📋</span>
+                        <span>All Loans</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="users.html" class="sidebar-link">
+                        <span>👥</span>
+                        <span>Users</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../reports/index.html" class="sidebar-link">
+                        <span>📈</span>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="../profile/index.html" class="sidebar-link">
+                        <span>⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link" onclick="auth.logout(); return false;">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: var(--space-4);">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSidebar()" style="display: none;" id="menuToggle">
+                        ☰
+                    </button>
+                    <h2 style="margin: 0; font-size: var(--text-xl);">Admin Dashboard</h2>
+                </div>
+
+                <div class="user-menu">
+                    <!-- Notification Bell -->
+                    <div style="position: relative; margin-right: var(--space-4);">
+                        <button class="notification-bell" id="notificationBell">
+                            🔔
+                            <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                        </button>
+                        
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="btn btn-link btn-sm" onclick="markAllNotificationsRead()" style="font-size: 11px; padding: 0;">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                <div style="padding: 20px; text-align: center; color: var(--text-secondary);">
+                                    No new notifications
+                                </div>
+                            </div>
+                            <div class="notification-footer">
+                                <a href="notifications.html">View all alerts</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; font-size: var(--text-sm);" id="userName">Admin User</div>
+                        <div style="font-size: var(--text-xs); color: var(--text-secondary);">Administrator</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">AU</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1 class="page-title">System Overview</h1>
+                    <p style="color: var(--text-secondary); font-size: var(--text-lg);">
+                        Monitor and manage all loan applications and system performance
+                    </p>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Loans</div>
+                        <div class="stat-value" id="totalLoans">0</div>
+                        <div class="stat-change positive" id="loansChange">+12% from last month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Total Disbursed</div>
+                        <div class="stat-value" id="totalDisbursed">₹0</div>
+                        <div class="stat-change positive">Active loans</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Approval Rate</div>
+                        <div class="stat-value" id="approvalRate">0%</div>
+                        <div class="stat-change">Overall performance</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">Active Customers</div>
+                        <div class="stat-value" id="totalCustomers">0</div>
+                        <div class="stat-change positive">Registered users</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Loan Status Distribution</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Loan Types</h3>
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card" style="grid-column: 1 / -1;">
+                        <h3>Monthly Loan Volume</h3>
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Loans Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Loan Applications</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="loansTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansTableBody">
+                                    <tr>
+                                        <td colspan="7" style="text-align: center; padding: var(--space-8);">
+                                            <div class="loader"></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script src="../../js/api.js"></script>
+    <script src="../../js/notification-api.js?v=1.1"></script>
+    <script>
+        // Protect route - only admins can access
+        auth.protectRouteByRole(['admin']);
+
+        // Get current user
+        const user = auth.getCurrentUser();
+        document.getElementById('userName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('userAvatar').textContent = user.firstName[0] + user.lastName[0];
+
+        let statusChart, typeChart, volumeChart;
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Get statistics
+                const statsResult = await mockAPI.getStatistics();
+                const loansResult = await mockAPI.getLoans();
+
+                if (statsResult.success) {
+                    const stats = statsResult.data;
+                    
+                    document.getElementById('totalLoans').textContent = stats.totalLoans;
+                    document.getElementById('totalDisbursed').textContent = formatCurrency(stats.totalDisbursed);
+                    document.getElementById('approvalRate').textContent = stats.approvalRate + '%';
+                    document.getElementById('totalCustomers').textContent = stats.totalCustomers;
+                }
+
+                if (loansResult.success) {
+                    const loans = loansResult.data;
+                    
+                    // Create charts
+                    createStatusChart(loans);
+                    createTypeChart(loans);
+                    createVolumeChart(loans);
+                    
+                    // Display recent loans
+                    displayRecentLoans(loans);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Error loading dashboard data', 'error');
+            }
+        }
+
+        function createStatusChart(loans) {
+            const statusCounts = {
+                pending: loans.filter(l => l.status === 'pending').length,
+                under_review: loans.filter(l => l.status === 'under_review').length,
+                approved: loans.filter(l => l.status === 'approved').length,
+                rejected: loans.filter(l => l.status === 'rejected').length,
+                disbursed: loans.filter(l => l.status === 'disbursed').length
+            };
+
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'Under Review', 'Approved', 'Rejected', 'Disbursed'],
+                    datasets: [{
+                        data: [statusCounts.pending, statusCounts.under_review, statusCounts.approved, statusCounts.rejected, statusCounts.disbursed],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#14b8a6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createTypeChart(loans) {
+            const typeCounts = {};
+            loans.forEach(loan => {
+                typeCounts[loan.loanType] = (typeCounts[loan.loanType] || 0) + 1;
+            });
+
+            const ctx = document.getElementById('typeChart').getContext('2d');
+            typeChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(typeCounts),
+                    datasets: [{
+                        data: Object.values(typeCounts),
+                        backgroundColor: ['#14b8a6', '#0f766e', '#2dd4bf', '#5eead4'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createVolumeChart(loans) {
+            // Group loans by month
+            const monthlyData = {};
+            loans.forEach(loan => {
+                const date = new Date(loan.createdAt);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                monthlyData[monthKey] = (monthlyData[monthKey] || 0) + 1;
+            });
+
+            // Get last 6 months
+            const months = [];
+            const counts = [];
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date();
+                date.setMonth(date.getMonth() - i);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                const monthName = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                months.push(monthName);
+                counts.push(monthlyData[monthKey] || 0);
+            }
+
+            const ctx = document.getElementById('volumeChart').getContext('2d');
+            volumeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Loan Applications',
+                        data: counts,
+                        borderColor: '#14b8a6',
+                        backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayRecentLoans(loans) {
+            const tbody = document.getElementById('loansTableBody');
+            const recentLoans = loans.slice(0, 10);
+
+            tbody.innerHTML = recentLoans.map(loan => `
+                <tr>
+                    <td>#${loan.id}</td>
+                    <td>${loan.customerName}</td>
+                    <td>${loan.loanType}</td>
+                    <td>${formatCurrency(loan.amount)}</td>
+                    <td><span class="badge badge-${loan.status.replace('_', '-')}">${loan.status.replace('_', ' ')}</span></td>
+                    <td>${formatDate(loan.createdAt)}</td>
+                    <td>
+                        <a href="../loans/details.html?id=${loan.id}" class="btn btn-outline btn-sm">View</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Mobile menu toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show mobile menu button on small screens
+        window.addEventListener('resize', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'block';
+            } else {
+                menuToggle.style.display = 'none';
+            }
+        });
+
+        if (window.innerWidth <= 768) {
+            document.getElementById('menuToggle').style.display = 'block';
+        }
+
+        // Notification Logic
+        const bell = document.getElementById('notificationBell');
+        const dropdown = document.getElementById('notificationDropdown');
+        const badge = document.getElementById('notificationBadge');
+        const list = document.getElementById('notificationList');
+
+        bell.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdown.classList.toggle('active');
+            if (dropdown.classList.contains('active')) {
+                loadRecentNotifications();
+            }
+        });
+
+        document.addEventListener('click', () => {
+            dropdown.classList.remove('active');
+        });
+
+        dropdown.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        async function loadRecentNotifications() {
+            const result = await notificationAPI.getNotifications({ userId: user.id });
+            if (result.success) {
+                updateNotificationUI(result.data, result.unreadCount);
+            }
+        }
+
+        function updateNotificationUI(notifications, unreadCount) {
+            // Update badge
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            // Update list
+            if (notifications.length === 0) {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-secondary);">No notifications</div>';
+                return;
+            }
+
+            list.innerHTML = notifications.slice(0, 5).map(n => `
+                <div class="notification-item ${n.isRead ? '' : 'unread'}" onclick="handleNotifClick(${n.id})">
+                    <div class="notification-icon ${n.type}">${n.type === 'success' ? '✅' : (n.type === 'danger' ? '🚨' : 'ℹ️')}</div>
+                    <div class="notification-content">
+                        <span class="notification-title">${n.title}</span>
+                        <span class="notification-message">${n.message}</span>
+                        <span class="notification-time">${timeSince(n.createdAt)} ago</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function handleNotifClick(id) {
+            await notificationAPI.markAsRead(id);
+            loadRecentNotifications();
+        }
+
+        async function markAllNotificationsRead() {
+            await notificationAPI.markAllAsRead(user.id);
+            loadRecentNotifications();
+        }
+
+        function timeSince(date) {
+            const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+            let interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes";
+            return Math.floor(seconds) + " seconds";
+        }
+
+        // Poll for updates every 60s
+        setInterval(loadRecentNotifications, 60000);
+        loadRecentNotifications();
+
+        // Load dashboard
+        loadDashboard();
+    </script>
+</body>
+</html>
